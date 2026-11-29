@@ -3,6 +3,8 @@
 Current coverage, remaining checker exceptions and the assessment of 16.11.2026
 are in [Coverage and checker exceptions](coverage-and-exceptions.md). The records
 below describe their stated historical versions, rather than today's open gaps.
+The [0.5.8 name-link filter verification](name-link-filter.md) records the
+29.11.2026 update, including exact native Gravity Forms and package checks.
 
 Prüfdatum: 7. November 2026. Dieses Dokument enthält getrennte Nachweise für die ursprüngliche Abschlussrunde 0.2.0, die Erweiterung 0.3.0 und die lokalen Divi-Originaltests für 0.3.1. Die Baseline 0.2.0 wurde im Commit `2fe1955` geprüft; ihr sequentieller Gesamtlauf startete auf `114ec9a`, dessen einziger Unterschied die CI-Konfiguration ist. Die weiter unten verlinkten GitHub-Läufe belegen jeweils ihren angegebenen Commit. Die anschliessende lokale Divi-Abnahme wird als eigener Nachweis ausgewiesen.
 
