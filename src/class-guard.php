@@ -83,10 +83,12 @@ final class Guard {
 	 * @param array                $posted Unslashed submitted controls; never an authorization source.
 	 * @param array<string,string> $fields Whitelisted native text fields for local rules.
 	 * @param bool                 $technical_only Whether to exclude all content and country policies.
+	 * @param array<string,bool>   $name_fields Server-selected name field keys for content rules.
 	 * @since 0.3.0 Supports technical-only checks for account and payment workflows.
+	 * @since 0.5.8 Accepts semantic name-field metadata from adapters.
 	 * @return string Empty for a pass, otherwise a fixed internal reason code.
 	 */
-	public function check( string $provider, string $form_id, array $posted, array $fields = array(), bool $technical_only = false ): string {
+	public function check( string $provider, string $form_id, array $posted, array $fields = array(), bool $technical_only = false, array $name_fields = array() ): string {
 		if ( ! $this->settings->enabled( $provider ) ) {
 			return '';
 		}
@@ -109,7 +111,7 @@ final class Guard {
 		// A native spam entry is still persistence: content matches never bypass
 		// atomic proof consumption, even when the visitor submits the same text again.
 		if ( '' === $reason && ! $technical_only && $this->rules ) {
-			$reason = $this->rules->check( $provider, $fields );
+			$reason = $this->rules->check( $provider, $fields, $name_fields );
 		}
 		$calendar = Dates::calendar();
 		$day      = Dates::day( 0, time(), new \DateTimeZone( $calendar ) );
@@ -134,7 +136,7 @@ final class Guard {
 	 * @return bool Whether the verdict describes a configured content policy match.
 	 */
 	public static function is_content_reason( string $reason ): bool {
-		return in_array( $reason, array( 'keyword', 'bbcode', 'pattern', 'language', 'country' ), true );
+		return in_array( $reason, array( 'keyword', 'name_link', 'bbcode', 'pattern', 'language', 'country' ), true );
 	}
 
 	/**

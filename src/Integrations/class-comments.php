@@ -128,7 +128,7 @@ final class Comments extends Adapter {
 		$data                                     = $this->comment_content( $comment, true );
 		$posted                                   = $this->posted();
 		$this->comment_evidence[ (string) $post ] = $this->token_evidence( $posted );
-		$reason                                   = $this->guard->check( 'comments', (string) $post, $posted, $data['fields'] );
+		$reason                                   = $this->guard->check( 'comments', (string) $post, $posted, $data['fields'], false, $data['name_fields'] ?? array() );
 		if ( Guard::is_content_reason( $reason ) ) {
 			$this->comment_spam[ (string) $post ] = true;
 			return $comment;
@@ -203,7 +203,7 @@ final class Comments extends Adapter {
 		$params                                   = $request->get_params();
 		$data                                     = $this->comment_content( $comment, false );
 		$this->comment_evidence[ (string) $post ] = $this->token_evidence( is_array( $params ) ? $params : array() );
-		$reason                                   = $this->guard->check( 'comments', (string) $post, is_array( $params ) ? $params : array(), $data['fields'] );
+		$reason                                   = $this->guard->check( 'comments', (string) $post, is_array( $params ) ? $params : array(), $data['fields'], false, $data['name_fields'] ?? array() );
 		if ( Guard::is_content_reason( $reason ) ) {
 			if ( ! isset( $comment['comment_approved'] ) || 'trash' !== $comment['comment_approved'] ) {
 				$comment['comment_approved'] = 'spam';
@@ -401,14 +401,16 @@ final class Comments extends Adapter {
 	 * Selects only the public comment fields needed to review a rejected message.
 	 *
 	 * @since 0.2.0
+	 * @since 0.5.8 Includes request-local name-field roles.
 	 * @param array $comment  Native comment data.
 	 * @param bool  $slashed  Whether the native caller supplies WordPress slashes.
-	 * @return array{fields:array<string,string>,email:string} Bounded selected data.
+	 * @return array{fields:array<string,string>,email:string,name_fields:array<string,bool>} Bounded selected data.
 	 */
 	private function comment_content( array $comment, bool $slashed ): array {
 		$data = array(
-			'fields' => array(),
-			'email'  => '',
+			'fields'      => array(),
+			'email'       => '',
+			'name_fields' => array(),
 		);
 		foreach ( array(
 			'comment_content'      => 'content',
@@ -418,7 +420,7 @@ final class Comments extends Adapter {
 		) as $key => $name ) {
 			if ( isset( $comment[ $key ] ) && is_string( $comment[ $key ] ) ) {
 				$value = $slashed ? wp_unslash( $comment[ $key ] ) : $comment[ $key ];
-				$this->add_content( $data, $name, $value, 'email' === $name );
+				$this->add_content( $data, $name, $value, 'email' === $name, 'name' === $name );
 			}
 		}
 

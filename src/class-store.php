@@ -200,7 +200,7 @@ final class Store {
 	 */
 	public function record( string $provider, string $reason, string $day = '', string $calendar = '' ): void {
 		global $wpdb;
-		if ( ! $this->statistics_available() || ! in_array( $provider, Providers::ids(), true ) || ! in_array( $reason, array( '', 'missing', 'invalid', 'honeypot', 'too_fast', 'replay', 'pingback', 'storage', 'keyword', 'bbcode', 'pattern', 'pattern_limit', 'language', 'country', 'native_spam' ), true ) ) {
+		if ( ! $this->statistics_available() || ! in_array( $provider, Providers::ids(), true ) || ! in_array( $reason, array( '', 'missing', 'invalid', 'honeypot', 'too_fast', 'replay', 'pingback', 'storage', 'keyword', 'name_link', 'bbcode', 'pattern', 'pattern_limit', 'language', 'country', 'native_spam' ), true ) ) {
 			return;
 		}
 		$calendar = '' === $calendar ? Dates::calendar() : $calendar;

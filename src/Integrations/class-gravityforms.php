@@ -156,7 +156,7 @@ final class GravityForms extends Adapter {
 
 		$posted = $this->posted();
 		$data   = $this->gravity_content( $result['form'], $posted );
-		$reason = $this->guard->check( 'gravityforms', $form_id, $posted, $data['fields'] );
+		$reason = $this->guard->check( 'gravityforms', $form_id, $posted, $data['fields'], false, $data['name_fields'] ?? array() );
 
 		$proof = $this->gravity_fingerprint( $form_id, $posted );
 		if ( '' !== $reason && Guard::is_content_reason( $reason ) && '' !== $proof && $this->can_store_native_spam( $result['form'], $context ) ) {
@@ -235,7 +235,7 @@ final class GravityForms extends Adapter {
 		// A mismatched or already consumed bridge permit cannot carry an earlier decision.
 		unset( $this->gravity_content_spam[ $form_id ], $this->gravity_evidence[ $form_id ], $this->gravity_spam_confirmation[ $form_id ] );
 		$data    = $this->gravity_content( $form, $posted );
-		$reason  = $this->guard->check( 'gravityforms', $form_id, $posted, $data['fields'] );
+		$reason  = $this->guard->check( 'gravityforms', $form_id, $posted, $data['fields'], false, $data['name_fields'] ?? array() );
 		$context = is_callable( array( '\GFFormDisplay', 'get_submission_context' ) ) ? \GFFormDisplay::get_submission_context() : '';
 		if ( '' !== $reason && Guard::is_content_reason( $reason ) && '' !== $fingerprint && $this->can_store_native_spam( $form, $context ) ) {
 			$this->gravity_content_spam[ $form_id ] = array(
@@ -582,15 +582,17 @@ final class GravityForms extends Adapter {
 	 * Entry values are already unslashed; POST controls must be supplied unslashed.
 	 *
 	 * @since 0.2.0
+	 * @since 0.5.8 Includes request-local name-field roles.
 	 * @param array $form        Native form definition and field objects.
 	 * @param array $values      Native entry or unslashed POST controls.
 	 * @param bool  $entry_values Whether keys are entry IDs rather than POST names.
-	 * @return array{fields:array<string,string>,email:string} Bounded selected data.
+	 * @return array{fields:array<string,string>,email:string,name_fields:array<string,bool>} Bounded selected data.
 	 */
 	private function gravity_content( array $form, array $values, bool $entry_values = false ): array {
 		$data    = array(
-			'fields' => array(),
-			'email'  => '',
+			'fields'      => array(),
+			'email'       => '',
+			'name_fields' => array(),
 		);
 		$allowed = array( 'text', 'textarea', 'email', 'website', 'phone', 'number', 'date', 'name', 'select', 'multiselect', 'checkbox', 'radio' );
 		foreach ( (array) ( $form['fields'] ?? array() ) as $field ) {
@@ -601,9 +603,10 @@ final class GravityForms extends Adapter {
 			if ( ! in_array( $type, $allowed, true ) || ( is_callable( array( $field, 'is_administrative' ) ) && $field->is_administrative() ) ) {
 				continue;
 			}
-			$inputs = is_callable( array( $field, 'get_entry_inputs' ) ) ? $field->get_entry_inputs() : null;
-			$inputs = is_array( $inputs ) && ! empty( $inputs ) ? $inputs : array( array( 'id' => $field->id ) );
-			$label  = isset( $field->label ) && is_string( $field->label ) ? $field->label : 'Field';
+			$inputs     = is_callable( array( $field, 'get_entry_inputs' ) ) ? $field->get_entry_inputs() : null;
+			$inputs     = is_array( $inputs ) && ! empty( $inputs ) ? $inputs : array( array( 'id' => $field->id ) );
+			$label      = isset( $field->label ) && is_string( $field->label ) ? $field->label : 'Field';
+			$name_field = 'name' === $type || ( 'text' === $type && $this->is_name_label( $label ) );
 			foreach ( array_slice( $inputs, 0, 30 ) as $input ) {
 				$id = is_array( $input ) && isset( $input['id'] ) && is_scalar( $input['id'] ) ? (string) $input['id'] : '';
 				if ( 1 !== preg_match( '/^\d+(?:\.\d+)?$/D', $id ) ) {
@@ -611,7 +614,7 @@ final class GravityForms extends Adapter {
 				}
 				$key = $entry_values ? $id : 'input_' . str_replace( '.', '_', $id );
 				if ( isset( $values[ $key ] ) ) {
-					$this->add_content( $data, $id . ': ' . $label, $values[ $key ], 'email' === $type );
+					$this->add_content( $data, $id . ': ' . $label, $values[ $key ], 'email' === $type, $name_field );
 				}
 				if ( count( $data['fields'] ) >= 30 ) {
 					break 2;

@@ -34,6 +34,9 @@ $rktsky_antispam_country_configured = $rktsky_antispam_country_active || '' !== 
 				<h3 id="rktsky-content-heading"><?php esc_html_e( 'Content filters', 'rocketsky-antispam' ); ?></h3>
 				<p><?php esc_html_e( 'Applies to comments and contact forms, except Divi. Registration and checkout use technical checks.', 'rocketsky-antispam' ); ?></p>
 			</div>
+			<input type="hidden" name="<?php echo esc_attr( \Rktsky\Antispam\Settings::OPTION ); ?>[name_link_filter]" value="0" />
+			<label class="rktsky-antispam__inline-check" for="rktsky-name-link"><input type="checkbox" id="rktsky-name-link" name="<?php echo esc_attr( \Rktsky\Antispam\Settings::OPTION ); ?>[name_link_filter]" value="1" aria-describedby="rktsky-name-link-help" <?php checked( ! empty( $options['name_link_filter'] ) ); ?> /><span><?php esc_html_e( 'Reject repeated web links in names', 'rocketsky-antispam' ); ?></span></label>
+			<p id="rktsky-name-link-help" class="description"><?php esc_html_e( 'Rejects submissions when the same web link appears in a recognized name field and another selected field. Links outside name fields alone do not trigger this rule.', 'rocketsky-antispam' ); ?></p>
 			<div class="rktsky-antispam__field">
 				<label for="rktsky-keywords"><?php esc_html_e( 'Blocked keywords', 'rocketsky-antispam' ); ?></label>
 				<textarea id="rktsky-keywords" name="<?php echo esc_attr( \Rktsky\Antispam\Settings::OPTION ); ?>[spam_keywords]" rows="5" aria-describedby="rktsky-keywords-help"><?php echo esc_textarea( $rule_lists['spam_keywords'] ); ?></textarea>

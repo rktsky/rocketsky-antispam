@@ -124,7 +124,7 @@
           ],
           "scope": "function:record",
           "code_sha256": "36f4aefa0e2a36b0f1b49f89e2d8708a1076020b0749e07985741cfe5e504cf3",
-          "context_sha256": "9bb5a5106cc1eaa8aefc3b49bfb3b094dbfb9f13e990064d360c71e9100e5a37",
+          "context_sha256": "e899277b19eae97bb4dca5fbf51bda423dba70cc5a6574bdd8cc2acb575f5942",
           "reason": "Atomic approved owned aggregate; the calendar prevents legacy and differently zoned dates from being merged."
         },
         {
@@ -135,7 +135,7 @@
           ],
           "scope": "function:record",
           "code_sha256": "3d0beafeda081a05cf0e5ba836a5fe38ac33cdb01ec79dae55376cd76a28154d",
-          "context_sha256": "9bb5a5106cc1eaa8aefc3b49bfb3b094dbfb9f13e990064d360c71e9100e5a37",
+          "context_sha256": "e899277b19eae97bb4dca5fbf51bda423dba70cc5a6574bdd8cc2acb575f5942",
           "reason": "Permanent anonymous counter, not subject to daily-row retention."
         },
         {
@@ -1298,7 +1298,7 @@
           ],
           "scope": "function:check",
           "code_sha256": "d62ef938934090d204eee7e1b1702496197c55e3803fcfe839b2f6d82a900cf9",
-          "context_sha256": "6844e09802e01d64f94322cd77f4225ebbb65d9e0384a3141b8e9b6a2280589a",
+          "context_sha256": "ca7371f0e2b9fde9390b5a438394c5df1f412f4a6faee27882c8ad838cab1dfc",
           "reason": "Invalid or resource-limited rules must not emit public PHP warnings."
         },
         {
@@ -1376,11 +1376,11 @@
     },
     "tests/adapters-extra-forms.php": {
       "method": "php-code-sha256-v1",
-      "sha256": "23162e0453b5a721282b11634492e27eb93e2aa8cb5e97a8367bed230e5ee655"
+      "sha256": "0007c1bb7c455a0e5f6aef0631eda21dea86f28f74971448d9c3f32921f7a1ac"
     },
     "tests/content-rules.php": {
       "method": "php-code-sha256-v1",
-      "sha256": "0881c755f6c2ae73753ce326c7d5be8265dbb63a88ff33df7d9043b1d1e676b2"
+      "sha256": "fd079ae36b8296a68116520471c6c06b244551c949e1b5aa06a4f8d58ae4221f"
     },
     "tests/context-notices.php": {
       "method": "php-code-sha256-v1",
@@ -1404,7 +1404,7 @@
     },
     "tests/integrations.php": {
       "method": "php-code-sha256-v1",
-      "sha256": "d1524f8416223092b36659b61eb61646dc0792dd3832d73bf4dea56a96fd554f"
+      "sha256": "3e2faf92e2531c06b4d6d665a940c9c30147d4f00a5a2984fe1418e1672acb8c"
     },
     "tests/multisite.php": {
       "method": "php-code-sha256-v1",
@@ -1412,7 +1412,7 @@
     },
     "tests/native-admin.php": {
       "method": "php-code-sha256-v1",
-      "sha256": "d4292cc19f29519daa47c8304b80b424b243f0567977b151f7b618e2e537bb04"
+      "sha256": "cce960b27ecc4f5170f4ea46c2dd83ffab72318f0e695b3c58584194ec7632bb"
     },
     "tests/native-cf7-spam.php": {
       "method": "php-code-sha256-v1",
@@ -1448,7 +1448,7 @@
     },
     "tests/policies.php": {
       "method": "php-code-sha256-v1",
-      "sha256": "44946b822c6d6e49070a9d2e6bdcfed1752c973a863a434200da35c4f5faac6f"
+      "sha256": "62a68be865e6e86abd06eb6b00c6bb209709eb586c5410b2c2842888de94d640"
     },
     "tests/provider-divi.php": {
       "method": "php-code-sha256-v1",
@@ -1460,7 +1460,7 @@
     },
     "tests/quarantine.php": {
       "method": "php-code-sha256-v1",
-      "sha256": "1769ca626f41bbc10462ec71a623370ddaa08de307ed446e988d2c671fb51670"
+      "sha256": "52f2af312be3163b0bf0b250a67b6bd2f8c918b0a2d6615c7c20ef4fbbb5e808"
     },
     "tests/timezones.php": {
       "method": "php-code-sha256-v1",

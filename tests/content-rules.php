@@ -100,7 +100,29 @@ foreach ( array( 'Providers', 'Settings', 'Language', 'Country', 'ContentRules' 
 }
 
 $rules = rktsky_rules_fixture( array() );
-rktsky_rules_expect( '' === $rules->check( 'comments', array( 'content' => 'Ordinary synthetic message.' ) ), 'Defaults must not add an implicit content rejection.' );
+rktsky_rules_expect( '' === $rules->check( 'comments', array( 'content' => 'Ordinary synthetic message.' ) ), 'Ordinary messages must remain allowed with the default protection.' );
+
+// Real name metadata comes from the adapter; a visitor's text is never a role declaration.
+$name_roles  = array( 'name' => true );
+$name_link   = array( 'name' => 'See https://example.invalid/offer', 'message' => 'Visit https://example.invalid/offer for details.' );
+$support     = array( 'name' => 'Anna Beispiel', 'message' => 'The page https://example.invalid/help returns an error. Please check https://example.invalid/help.', 'website' => 'https://example.invalid/help' );
+rktsky_rules_expect( 'name_link' === $rules->check( 'gravityforms', $name_link, $name_roles ), 'A repeated explicit web link in a designated name field and another field must be recognized with default local protection.' );
+rktsky_rules_expect( 'name_link' === $rules->check( 'cf7', array( 'name' => 'Visit www.example.invalid/offer', 'message' => 'See www.example.invalid/offer.' ), $name_roles ), 'The name-link policy also recognizes explicit www links and sentence punctuation.' );
+rktsky_rules_expect( '' === $rules->check( 'gravityforms', $support, $name_roles ), 'A normal hosting support message may repeat its page URL and include a website field.' );
+rktsky_rules_expect( '' === $rules->check( 'gravityforms', $name_link ), 'Content by itself must not declare an authoritative name field.' );
+rktsky_rules_expect( '' === $rules->check( 'gravityforms', $name_link, array( 'unknown' => true ) ), 'Name metadata without a corresponding selected value must not reject ordinary content.' );
+rktsky_rules_expect( '' === $rules->check( 'gravityforms', array( 'name' => $name_link['name'], 'message' => 'A normal enquiry.' ), $name_roles ), 'A single link in a declared name is insufficient for this classification.' );
+rktsky_rules_expect( '' === $rules->check( 'gravityforms', array( 'name' => 'https://example.invalid/offer twice: https://example.invalid/offer', 'message' => 'An enquiry.' ), $name_roles ), 'Repeating a link within one field does not constitute a match across distinct fields.' );
+rktsky_rules_expect( '' === $rules->check( 'gravityforms', array( 'first' => 'https://example.invalid/offer', 'last' => 'https://example.invalid/offer', 'message' => 'An enquiry.' ), array( 'first' => true, 'last' => true ) ), 'Two components of one name must not count as a name-to-message link match.' );
+rktsky_rules_expect( '' === $rules->check( 'gravityforms', array( 'name' => 'https://example.invalid/offer', 'message' => 'See https://example.invalid/help.' ), $name_roles ), 'Different links on one host must remain independent.' );
+rktsky_rules_expect( '' === $rules->check( 'gravityforms', array( 'name' => 'https://example.invalid/offer', 'message' => 'See https://example.invalid/offering.' ), $name_roles ), 'One complete URL must not be confused with a longer unrelated URL.' );
+rktsky_rules_expect( '' === $rules->check( 'gravityforms', array( 'name' => $name_link['name'], 'message' => str_repeat( 'x', 8192 ) . ' https://example.invalid/offer' ), $name_roles ), 'The local scan must stay within the documented eight KiB subject budget.' );
+rktsky_rules_expect( '' === $rules->check( 'gravityforms', array( 'name' => $name_link['name'] ) + array_fill( 0, 29, 'Ordinary selected field.' ) + array( 'message' => $name_link['message'] ), $name_roles ), 'The local scan must stay within the documented thirty-field budget.' );
+$rules = rktsky_rules_fixture( array( 'privacy_mode' => true, 'name_link_filter' => true ) );
+rktsky_rules_expect( 'name_link' === $rules->check( 'gravityforms', $name_link, $name_roles ), 'The privacy-conscious setting must not disable a purely local name-link rule.' );
+$rules = rktsky_rules_fixture( array( 'name_link_filter' => false ) );
+rktsky_rules_expect( '' === $rules->check( 'gravityforms', $name_link, $name_roles ), 'An administrator must be able to turn the local name-link rule off.' );
+
 $rules = rktsky_rules_fixture( array( 'spam_keywords' => 'test.word' ) );
 rktsky_rules_expect( 'keyword' === $rules->check( 'cf7', array( 'message' => 'A TEST.WORD match' ) ) && '' === $rules->check( 'cf7', array( 'message' => 'testXword' ) ), 'Keyword rules must be case-insensitive literal text, not administrator-supplied regex.' );
 $rules = rktsky_rules_fixture( array( 'spam_keywords' => "offer\nüber" ) );

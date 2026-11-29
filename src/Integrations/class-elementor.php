@@ -210,7 +210,7 @@ final class Elementor extends Adapter {
 	 */
 	private function check( $record, $handler, string $id ): bool {
 		$data   = $this->content( $record );
-		$reason = $this->guard->check( 'elementor', $id, $this->posted(), $data['fields'] );
+		$reason = $this->guard->check( 'elementor', $id, $this->posted(), $data['fields'], false, $data['name_fields'] ?? array() );
 		if ( '' === $reason ) {
 			return true;
 		}
@@ -229,13 +229,15 @@ final class Elementor extends Adapter {
 	 * never enter local rules or quarantine. Raw values are deliberately ignored.
 	 *
 	 * @since 0.3.0
+	 * @since 0.5.8 Includes request-local name-field roles.
 	 * @param object $record Original Form_Record resolved by Elementor.
-	 * @return array{fields:array<string,string>,email:string} Bounded content only.
+	 * @return array{fields:array<string,string>,email:string,name_fields:array<string,bool>} Bounded content only.
 	 */
 	private function content( $record ): array {
 		$data        = array(
-			'fields' => array(),
-			'email'  => '',
+			'fields'      => array(),
+			'email'       => '',
+			'name_fields' => array(),
 		);
 		$fields      = $record->get( 'fields' );
 		$definitions = $record->get_form_settings( 'form_fields' );
@@ -252,7 +254,7 @@ final class Elementor extends Adapter {
 				continue;
 			}
 			$label = isset( $definition['field_label'] ) && is_string( $definition['field_label'] ) ? $definition['field_label'] : 'Field';
-			$this->add_content( $data, $id . ': ' . $label, $field['value'], 'email' === $definition['field_type'] );
+			$this->add_content( $data, $id . ': ' . $label, $field['value'], 'email' === $definition['field_type'], 'text' === $definition['field_type'] && $this->is_name_label( $label ) );
 			if ( count( $data['fields'] ) >= 30 ) {
 				break;
 			}

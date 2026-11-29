@@ -5,7 +5,7 @@ Tags: antispam, spam, contact form 7, gravity forms, wpforms
 Requires at least: 6.6
 Requires PHP: 8.2
 Tested up to: 7.1
-Stable tag: 0.5.7
+Stable tag: 0.5.8
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -13,7 +13,7 @@ Free local spam protection for comments and forms. No added CAPTCHA or external 
 
 == Description ==
 
-Free spam checks for comments and forms, run on your website. Rocketsky Antispam adds no CAPTCHA, sends no submissions to an external spam service and needs no account or API key.
+Spam checks for comments and forms run on your website, without a CAPTCHA, external spam service, account or API key.
 
 Enable integrations in Settings → Rocketsky Antispam. Comments start enabled; others start off.
 
@@ -23,9 +23,9 @@ WordPress comments and registration; Contact Form 7, Gravity Forms, WPForms, For
 
 = Checks and review =
 
-Signed tokens, a hidden field and one-use checks verify submissions. Optional keyword, BBCode-link and regular-expression rules inspect selected text; comments also support language/country rules. Divi, registration and checkout use technical checks only.
+Signed tokens, a hidden field and one-use checks verify submissions. Repeated web links in recognized name fields are filtered by default. Optional keyword, BBCode and regex rules inspect text; comments support language/country rules. Divi, registration and checkout use technical checks only.
 
-Counts include verification failures; accuracy uses reviewed cases only. Bots can obtain valid tokens. A pass does not prove a sender is human. Providers keep their own checks.
+Counts include verification failures; accuracy uses reviewed cases only. Providers keep their own checks.
 
 == Installation ==
 
@@ -95,6 +95,9 @@ Ask in this plugin's WordPress.org support forum with versions and reproduction 
 6. WordPress dashboard widget with a seven-day activity summary, the comment rejection total and links to review spam.
 
 == Changelog ==
+
+= 0.5.8 =
+* Reject repeated web links in recognized name fields. The local rule can be disabled under Filter rules.
 
 = 0.5.7 =
 * Fix an Elementor error when rejecting a submission.

@@ -99,6 +99,7 @@ try {
 		)
 	);
 	rktsky_antispam_policy_expect( $strict['privacy_mode'] && ! $strict['quarantine_enabled'] && ! $strict['notify_admin'] && 'off' === $strict['country_mode'], 'Server-side strict privacy must override forged optional-processing settings.' );
+	rktsky_antispam_policy_expect( true === $strict['name_link_filter'], 'Strict privacy must leave the default local name-link filter enabled.' );
 	$base                             = $settings->defaults();
 	$base['spam_keywords']            = "synthetic-blocked-word\nsecond phrase";
 	$base['allowed_languages']        = array( 'de' );
@@ -111,6 +112,13 @@ try {
 		)
 	);
 	rktsky_antispam_policy_expect( 2 === $merged['minimum_seconds'] && ! $merged['cf7'] && $base['spam_keywords'] === $merged['spam_keywords'] && array( 'de' ) === $merged['allowed_languages'], 'Saving one tab must preserve omitted rule values and honor explicit checkbox zeroes.' );
+	update_option( Settings::OPTION, $settings->sanitize( array( 'name_link_filter' => '0' ) ), false );
+	$disabled_rule = $settings->all();
+	update_option( Settings::OPTION, $settings->sanitize( array( 'minimum_seconds' => '2' ) ), false );
+	rktsky_antispam_policy_expect( false === $disabled_rule['name_link_filter'] && false === $settings->all()['name_link_filter'], 'Explicitly disabling the name-link rule must persist when another settings tab is saved.' );
+	update_option( Settings::OPTION, $settings->sanitize( array( 'name_link_filter' => '1' ) ), false );
+	rktsky_antispam_policy_expect( true === $settings->all()['name_link_filter'] && $base['spam_keywords'] === $settings->all()['spam_keywords'], 'Re-enabling the rule must preserve the existing keyword settings.' );
+	update_option( Settings::OPTION, $base, false );
 	$malformed = $settings->sanitize(
 		array(
 			'trusted_proxies'   => "203.0.113.0/24\n2001:db8::/32\nexample.invalid\n1.2.3.4/99",

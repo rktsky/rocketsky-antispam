@@ -68,11 +68,13 @@ final class ContentRules {
 	 * This method never mutates options or stores the submitted text.
 	 *
 	 * @since 0.2.0
+	 * @since 0.5.8 Recognizes repeated web links in declared name fields.
 	 * @param string               $provider Native provider identifier.
 	 * @param array<string,string> $fields   Allowlisted content fields.
+	 * @param array<string,bool>   $name_fields Server-selected keys of recognized name fields.
 	 * @return string Fixed rejection reason, or empty when no enabled rule matched.
 	 */
-	public function check( string $provider, array $fields ): string {
+	public function check( string $provider, array $fields, array $name_fields = array() ): string {
 		$options = $this->settings->all();
 		$text    = $this->text( $fields );
 		$visible = html_entity_decode( wp_strip_all_tags( $text ), ENT_QUOTES | ENT_HTML5, 'UTF-8' );
@@ -87,6 +89,11 @@ final class ContentRules {
 			if ( 1 === preg_match( $pattern, $text ) || 1 === preg_match( $pattern, $visible ) ) {
 				return 'keyword';
 			}
+		}
+
+		// A URL in a message or website field alone is ordinary contact content.
+		if ( ! empty( $options['name_link_filter'] ) && $this->repeated_name_link( $fields, $name_fields ) ) {
+			return 'name_link';
 		}
 
 		// URL tags alone are the signal; ordinary BBCode formatting is unaffected.
@@ -139,6 +146,51 @@ final class ContentRules {
 		}
 
 		return '';
+	}
+
+	/**
+	 * Detects the same explicit web link in a name field and a non-name field.
+	 *
+	 * Roles come from native form definitions, never from submitted labels. A
+	 * literal repeated link is a stronger signal than a URL in a single field.
+	 * No host lookup, canonicalization of paths, or external request is made.
+	 * Only the first thirty values and eight KiB of selected text are inspected.
+	 *
+	 * @since 0.5.8
+	 * @param array<string,string> $fields Selected native field values.
+	 * @param array<string,bool>   $name_fields Keys of recognized name fields.
+	 * @return bool Whether two differently typed fields contain the same link.
+	 */
+	private function repeated_name_link( array $fields, array $name_fields ): bool {
+		if ( empty( $name_fields ) ) {
+			return false;
+		}
+		$names     = array();
+		$other     = array();
+		$remaining = 8192;
+		foreach ( array_slice( $fields, 0, 30, true ) as $key => $value ) {
+			if ( ! is_string( $value ) || $remaining <= 0 ) {
+				continue;
+			}
+			// Do not interpret a truncated URL as a complete repeated link.
+			if ( strlen( $value ) > $remaining ) {
+				break;
+			}
+			$remaining -= strlen( $value ) + 1;
+			$visible    = html_entity_decode( wp_strip_all_tags( wp_check_invalid_utf8( $value, true ) ), ENT_QUOTES | ENT_HTML5, 'UTF-8' );
+			if ( ! preg_match_all( '~(?<![\p{L}\p{N}_@])(?:https?://|www\.)[\p{L}\p{N}][^\s<>"\'\x00-\x1f]*~iu', $visible, $matches ) ) {
+				continue;
+			}
+			foreach ( $matches[0] as $match ) {
+				$link = rtrim( $match, '.,;:!?)]}' );
+				if ( true === ( $name_fields[ $key ] ?? false ) ) {
+					$names[ $link ] = true;
+				} else {
+					$other[ $link ] = true;
+				}
+			}
+		}
+		return ! empty( array_intersect_key( $names, $other ) );
 	}
 
 	/**

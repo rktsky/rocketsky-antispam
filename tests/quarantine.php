@@ -96,6 +96,11 @@ try {
 	$repository->capture( 'comments', '../42', 'honeypot', array( 'Message' => 'Synthetic.' ) );
 	$repository->capture( 'comments', '42', 'untrusted reason', array( 'Message' => 'Synthetic.' ) );
 	rktsky_antispam_quarantine_expect( $before === $repository->count(), 'Unbounded metadata must never be persisted.' );
+	$repository->capture( 'cf7', '42', 'name_link', array( 'Name' => 'See https://example.invalid/offer', 'Message' => 'Visit https://example.invalid/offer.' ) );
+	$name_match = $repository->listing()['items'][0];
+	$name_entry = $repository->read( (int) $name_match['id'] );
+	rktsky_antispam_quarantine_expect( $before + 1 === $repository->count() && 'name_link' === $name_match['reason'] && is_array( $name_entry ) && 'name_link' === $name_entry['reason'] && ! $name_entry['unreadable'], 'An opted-in non-native-spam integration must be able to retain a readable encrypted name-link rejection.' );
+	rktsky_antispam_quarantine_expect( $repository->delete( (int) $name_match['id'] ) && $before === $repository->count(), 'The newly supported quarantine reason must retain the existing removal behavior.' );
 
 	$fields = array();
 	for ( $index = 0; $index < 40; ++$index ) {

@@ -130,9 +130,10 @@ function rktsky_routing_gf_count( int $form ): int {
  * @since 0.5.0
  * @param bool $multi Whether to include a genuine native page break.
  * @param bool $double_resume Whether the native send-link event has two notifications.
+ * @param string $name_field Optional generic or native Name field type for the name-link policy.
  * @return int Native form ID.
  */
-function rktsky_routing_gf_form( bool $multi = false, bool $double_resume = false ): int {
+function rktsky_routing_gf_form( bool $multi = false, bool $double_resume = false, string $name_field = '' ): int {
 	$fields = array(
 		new GF_Field_Text(
 			array(
@@ -157,6 +158,27 @@ function rktsky_routing_gf_form( bool $multi = false, bool $double_resume = fals
 			)
 		),
 	);
+	if ( 'text' === $name_field ) {
+		$fields[] = new GF_Field_Text(
+			array(
+				'id'         => 6,
+				'label'      => 'Dein Name',
+				'isRequired' => true,
+				'pageNumber' => 1,
+			)
+		);
+	} elseif ( 'name' === $name_field ) {
+		// Deliberately choose a label outside the generic name-label allowlist.
+		$fields[] = new GF_Field_Name(
+			array(
+				'id'         => 6,
+				'label'      => 'Contact person',
+				'nameFormat' => 'simple',
+				'isRequired' => true,
+				'pageNumber' => 1,
+			)
+		);
+	}
 	if ( $multi ) {
 		$fields[] = new GF_Field_Page(
 			array(
@@ -302,9 +324,9 @@ if ( '' === $case ) {
 		rktsky_routing_expect( ! is_wp_error( $subscriber ), 'The native REST fixture account must be created.' );
 		putenv( 'RKTSKY_ANTISPAM_ROUTING_USER=' . $subscriber );
 		putenv( 'RKTSKY_ANTISPAM_ROUTING_CHILD=1' );
-		$cases = array( 'comment_valid', 'comment_keyword', 'comment_bbcode', 'comment_pattern', 'comment_language', 'comment_country', 'rest_keyword', 'rest_bbcode', 'rest_pattern', 'rest_language', 'rest_country', 'comment_missing', 'comment_trap', 'comment_wrong_scope', 'comment_replay', 'comment_storage', 'comment_pattern_limit', 'rest_missing', 'rest_trap', 'rest_wrong_scope', 'rest_replay', 'rest_storage', 'comment_keyword_q', 'rest_keyword_q', 'comment_missing_q', 'rest_missing_q', 'comment_unspam', 'rest_unspam' );
+		$cases = array( 'comment_valid', 'comment_keyword', 'comment_bbcode', 'comment_pattern', 'comment_language', 'comment_country', 'rest_keyword', 'rest_bbcode', 'rest_pattern', 'rest_language', 'rest_country', 'comment_missing', 'comment_trap', 'comment_wrong_scope', 'comment_replay', 'comment_storage', 'comment_pattern_limit', 'rest_missing', 'rest_trap', 'rest_wrong_scope', 'rest_replay', 'rest_storage', 'comment_keyword_q', 'rest_keyword_q', 'comment_missing_q', 'rest_missing_q', 'comment_unspam', 'rest_unspam', 'comment_name_link', 'rest_name_link' );
 		if ( class_exists( 'GFAPI' ) ) {
-			$cases = array_merge( $cases, array( 'gf_valid', 'gf_keyword', 'gf_bbcode', 'gf_pattern', 'gf_keyword_q', 'gf_keyword_async', 'gf_missing', 'gf_trap', 'gf_wrong_scope', 'gf_replay', 'gf_storage', 'gf_pattern_limit', 'gf_missing_q', 'gf_unspam', 'gf_prior_spam', 'gf_multi_next', 'gf_multi_content', 'gf_multi_final_spam', 'gf_save_normal', 'gf_save_content', 'gf_save_missing', 'gf_api_validate_content', 'gf_api_validate_then_submit', 'gf_api_final_spam', 'gf_same_request_replay_content', 'gf_same_request_cached_false', 'gf_resume_valid', 'gf_resume_missing', 'gf_resume_trap', 'gf_resume_wrong_scope', 'gf_resume_replay', 'gf_resume_bad_email', 'gf_resume_multiple', 'gf_resume_storage', 'gf_resume_fallback_missing', 'gf_resume_fallback_valid' ) );
+			$cases = array_merge( $cases, array( 'gf_valid', 'gf_keyword', 'gf_bbcode', 'gf_pattern', 'gf_keyword_q', 'gf_keyword_async', 'gf_missing', 'gf_trap', 'gf_wrong_scope', 'gf_replay', 'gf_storage', 'gf_pattern_limit', 'gf_missing_q', 'gf_unspam', 'gf_prior_spam', 'gf_multi_next', 'gf_multi_content', 'gf_multi_final_spam', 'gf_save_normal', 'gf_save_content', 'gf_save_missing', 'gf_api_validate_content', 'gf_api_validate_then_submit', 'gf_api_final_spam', 'gf_same_request_replay_content', 'gf_same_request_cached_false', 'gf_resume_valid', 'gf_resume_missing', 'gf_resume_trap', 'gf_resume_wrong_scope', 'gf_resume_replay', 'gf_resume_bad_email', 'gf_resume_multiple', 'gf_resume_storage', 'gf_resume_fallback_missing', 'gf_resume_fallback_valid', 'gf_name_link', 'gf_typed_name_link', 'gf_name_link_valid', 'gf_name_link_disabled' ) );
 		} else {
 			echo "SKIP: native Gravity Forms routing requires its licensed unchanged package.\n"; }
 		foreach ( $cases as $name ) {
@@ -388,6 +410,20 @@ $enabled['privacy_mode']       = ! str_ends_with( $case, '_q' ) && ! str_contain
 $enabled['quarantine_enabled'] = str_ends_with( $case, '_q' );
 $kind                          = str_contains( $case, 'keyword' ) || str_contains( $case, 'unspam' ) || str_contains( $case, '_content' ) || str_contains( $case, 'final_spam' ) || str_contains( $case, 'cached_false' ) ? 'keyword' : ( str_contains( $case, 'bbcode' ) ? 'bbcode' : ( str_contains( $case, 'pattern_limit' ) ? 'pattern_limit' : ( str_contains( $case, 'pattern' ) ? 'pattern' : ( str_contains( $case, 'language' ) ? 'language' : ( str_contains( $case, 'country' ) ? 'country' : '' ) ) ) ) );
 $text                          = 'Synthetic ordinary message.';
+$name_value                    = 'Synthetic routing visitor';
+if ( str_contains( $case, 'name_link' ) ) {
+	$text = 'Please visit https://example.invalid/offer for the details.';
+	if ( 'gf_name_link_valid' === $case ) {
+		$text = 'Please look at https://example.invalid/offer and compare https://example.invalid/offer.';
+	} else {
+		$name_value = 'See https://example.invalid/offer';
+		if ( 'gf_name_link_disabled' === $case ) {
+			$enabled['name_link_filter'] = false;
+		} else {
+			$kind = 'name_link';
+		}
+	}
+}
 if ( 'keyword' === $kind ) {
 	$enabled['spam_keywords'] = 'routing-keyword';
 	$text                     = 'Synthetic routing-keyword message.'; }
@@ -441,7 +477,7 @@ try {
 		$proof       = str_contains( $case, '_missing' ) ? array() : rktsky_routing_proof( 'comments', (string) $post . ( str_contains( $case, 'wrong_scope' ) ? '_wrong' : '' ), str_contains( $case, '_trap' ) );
 		$native_data = array(
 			'comment_post_ID'      => $post,
-			'comment_author'       => 'Synthetic routing visitor',
+			'comment_author'       => $name_value,
 			'comment_author_email' => 'routing-' . wp_generate_password( 12, false, false ) . '@example.invalid',
 			'comment_author_url'   => '',
 			'comment_content'      => $text,
@@ -528,6 +564,9 @@ try {
 		$after = $store->summary();
 		if ( $technical || '' !== $kind ) {
 			rktsky_routing_expect( 1 === $after['blocked'] - $before['blocked'] && 0 === $after['accepted'] - $before['accepted'], 'A rejection must count once with no accepted counter.' ); }
+		if ( 'name_link' === $kind ) {
+			rktsky_routing_expect( 1 === ( $after['reasons']['name_link'] ?? 0 ) - ( $before['reasons']['name_link'] ?? 0 ), 'The named policy must record one specific name-link rejection.' );
+		}
 		wp_set_current_user( $administrator );
 		rktsky_routing_expect( $before_q + ( $technical && str_ends_with( $case, '_q' ) ? 1 : 0 ) === $quarantine->count(), 'Persisted native comment spam must never receive a second WP quarantine copy.' );
 	} else {
@@ -535,8 +574,9 @@ try {
 		require __DIR__ . '/fixtures/spam-routing-feed.php';
 		GFAddOn::register( 'RktskyAntispamRoutingFeed' );
 		RktskyAntispamRoutingFeed::get_instance()->init();
-		$multi = str_contains( $case, '_multi_' );
-		$form  = rktsky_routing_gf_form( $multi, 'gf_resume_multiple' === $case );
+		$multi      = str_contains( $case, '_multi_' );
+		$name_field = str_contains( $case, 'name_link' ) ? ( 'gf_typed_name_link' === $case ? 'name' : 'text' ) : '';
+		$form       = rktsky_routing_gf_form( $multi, 'gf_resume_multiple' === $case, $name_field );
 		// Keep the owned fixture's native notifications synchronous so mail attempts
 		// are observable before cleanup; this changes scheduling, not spam checks.
 		if ( 'gf_keyword_async' !== $case ) {
@@ -546,6 +586,9 @@ try {
 		$posted['input_1']         = $text;
 		$posted['input_2']         = 'fixture@example.invalid';
 		$posted['version_hash']    = wp_hash( GFForms::$version );
+		if ( '' !== $name_field ) {
+			$posted['input_6'] = $name_value;
+		}
 		if ( $multi ) {
 			$posted['input_5'] = 'Synthetic second page.'; }
 		$proof  = str_contains( $case, 'missing' ) ? array() : rktsky_routing_proof( 'gravityforms', (string) $form . ( str_contains( $case, 'wrong_scope' ) ? '_wrong' : '' ), str_contains( $case, '_trap' ) );
@@ -667,6 +710,12 @@ try {
 		$after = $store->summary();
 		if ( in_array( $case, array( 'gf_keyword', 'gf_keyword_async', 'gf_bbcode', 'gf_pattern', 'gf_keyword_q', 'gf_unspam', 'gf_api_final_spam', 'gf_multi_final_spam' ), true ) ) {
 			rktsky_routing_expect( 1 === $after['blocked'] - $before['blocked'] && 0 === $after['accepted'] - $before['accepted'], 'One native GF content decision must produce one rejection and no accepted count.' ); }
+		if ( 'name_link' === $kind ) {
+			rktsky_routing_expect( 1 === $after['blocked'] - $before['blocked'] && 0 === $after['accepted'] - $before['accepted'], 'One native name-link rejection must not count as an accepted check.' );
+			rktsky_routing_expect( 1 === ( $after['reasons']['name_link'] ?? 0 ) - ( $before['reasons']['name_link'] ?? 0 ), 'The named policy must record one specific name-link rejection.' );
+		} elseif ( '' !== $name_field ) {
+			rktsky_routing_expect( 0 === $after['blocked'] - $before['blocked'] && 1 === $after['accepted'] - $before['accepted'], 'Ordinary links and disabled name-link policy must pass exactly once.' );
+		}
 	}
 	echo 'PASS: ' . $case . ' (' . $GLOBALS['rktsky_routing_assertions'] . " native assertions)\n";
 } finally {

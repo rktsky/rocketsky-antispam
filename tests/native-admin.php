@@ -252,7 +252,7 @@ $tabs   = array(
 );
 $groups = array(
 	'integrations' => array_merge( Providers::ids(), array( 'minimum_seconds', 'allow_pingbacks' ) ),
-	'rules'        => array( 'spam_keywords', 'bbcode_filter', 'spam_patterns', 'allowed_languages', 'unknown_language_allowed', 'country_mode', 'countries', 'country_unknown_allowed', 'country_source', 'country_header', 'trusted_proxies' ),
+	'rules'        => array( 'name_link_filter', 'spam_keywords', 'bbcode_filter', 'spam_patterns', 'allowed_languages', 'unknown_language_allowed', 'country_mode', 'countries', 'country_unknown_allowed', 'country_source', 'country_header', 'trusted_proxies' ),
 	'settings'     => array( 'privacy_mode', 'quarantine_enabled', 'quarantine_days', 'retention_days', 'comment_spam_days', 'notify_admin', 'delete_on_uninstall' ),
 );
 
@@ -308,6 +308,12 @@ try {
 		sort( $expected );
 		rktsky_antispam_admin_expect( $expected === $actual, 'Each view submits exactly its option group: ' . $tab );
 		rktsky_antispam_admin_expect( ( 'settings' === $tab ? 1 : 0 ) === $xpath->query( '//input[@id="rktsky-privacy-mode"]' )->length, 'Only Settings may render the editable privacy choice.' );
+		if ( 'rules' === $tab ) {
+			$name_link_controls = $xpath->query( '//input[@name="' . Settings::OPTION . '[name_link_filter]"]' );
+			rktsky_antispam_admin_expect( 2 === $name_link_controls->length && 1 === $xpath->query( '//input[@type="hidden" and @name="' . Settings::OPTION . '[name_link_filter]" and @value="0"]' )->length, 'The rule must submit an explicit zero when its checkbox is off.' );
+			$name_link_checkbox = $xpath->query( '//input[@id="rktsky-name-link" and @type="checkbox" and @value="1" and @aria-describedby="rktsky-name-link-help" and not(@disabled)]' );
+			rktsky_antispam_admin_expect( 1 === $name_link_checkbox->length && (bool) $settings->all()['name_link_filter'] === $name_link_checkbox->item( 0 )->hasAttribute( 'checked' ) && 1 === $xpath->query( '//label[@for="rktsky-name-link"]' )->length && 1 === $xpath->query( '//*[@id="rktsky-name-link-help"]' )->length, 'The local rule checkbox must expose its effective choice, associated label and contextual help.' );
+		}
 		rktsky_antispam_admin_expect( ! str_contains( $view['html'], 'rktsky_native_admin_notice_sentinel' ), 'Templates must not duplicate native options-head notices.' );
 		if ( isset( $groups[ $tab ] ) ) {
 			rktsky_antispam_admin_expect( array() === $view['queries'], 'Configuration views must not load aggregate or quarantine repositories: ' . $tab );
@@ -391,6 +397,8 @@ try {
 	$base['retention_days']    = 41;
 	$base['divi']              = true;
 	update_option( Settings::OPTION, $base, false );
+	$default_rules = rktsky_antispam_admin_view( $admin, 'rules' );
+	rktsky_antispam_admin_expect( 1 === $default_rules['xpath']->query( '//input[@id="rktsky-name-link" and @checked]' )->length, 'The name-link protection must be checked in the default filter settings.' );
 	foreach ( array(
 		'integrations' => array(
 			'minimum_seconds' => '2',

@@ -134,7 +134,7 @@ final class ContactForm7 extends Adapter {
 			$data = $this->cf7_content( $form, $submission );
 		} else {
 			$data   = $this->cf7_content( $form, $submission );
-			$reason = $this->guard->check( 'cf7', $form_id, $this->posted(), $data['fields'] );
+			$reason = $this->guard->check( 'cf7', $form_id, $this->posted(), $data['fields'], false, $data['name_fields'] ?? array() );
 		}
 
 		if ( '' === $reason ) {
@@ -252,14 +252,16 @@ final class ContactForm7 extends Adapter {
 	 * participate. Unknown POST keys and all technical fields remain excluded.
 	 *
 	 * @since 0.2.0
+	 * @since 0.5.8 Includes request-local name-field roles.
 	 * @param \WPCF7_ContactForm|null $form       Native form definition.
 	 * @param \WPCF7_Submission|null  $submission Current native submission.
-	 * @return array{fields:array<string,string>,email:string} Bounded selected data.
+	 * @return array{fields:array<string,string>,email:string,name_fields:array<string,bool>} Bounded selected data.
 	 */
 	private function cf7_content( $form, $submission ): array {
 		$data = array(
-			'fields' => array(),
-			'email'  => '',
+			'fields'      => array(),
+			'email'       => '',
+			'name_fields' => array(),
 		);
 		if ( ! $form || ! $submission ) {
 			return $data;
@@ -275,7 +277,7 @@ final class ContactForm7 extends Adapter {
 			}
 			$name = $tag->name;
 			if ( isset( $posted[ $name ] ) ) {
-				$this->add_content( $data, $name, $posted[ $name ], 'email' === $tag->basetype );
+				$this->add_content( $data, $name, $posted[ $name ], 'email' === $tag->basetype, 'text' === $tag->basetype && $this->is_name_tag( $name ) );
 			}
 			if ( count( $data['fields'] ) >= 30 ) {
 				break;

@@ -3,9 +3,9 @@
 # This file is distributed under the GPL-2.0-or-later license.
 msgid ""
 msgstr ""
-"Project-Id-Version: Rocketsky Antispam 0.5.7\n"
-"POT-Creation-Date: 2026-11-16 20:06+0100\n"
-"PO-Revision-Date: 2026-11-13 02:20+0100\n"
+"Project-Id-Version: Rocketsky Antispam 0.5.8\n"
+"POT-Creation-Date: 2026-11-29 22:11+0100\n"
+"PO-Revision-Date: 2026-11-29 22:11+0100\n"
 "Last-Translator: Rocketsky\n"
 "Language-Team: Rocketsky\n"
 "Language: de_CH\n"
@@ -71,24 +71,24 @@ msgstr "Aktivitätsstatistik gelöscht."
 msgid "All features are free. If Rocketsky Antispam saves you time clearing spam, you can buy us a coffee on Ko-fi."
 msgstr "Alle Funktionen sind kostenlos. Wenn Dir Rocketsky Antispam beim Entfernen von Spam Zeit spart, kannst Du uns auf Ko-fi einen Kaffee spendieren."
 
-#: templates/rules.php:64
+#: templates/rules.php:67
 msgid "All languages"
 msgstr "Alle Sprachen"
 
-#: templates/rules.php:68
+#: templates/rules.php:71
 msgid "Allow comments in these languages"
 msgstr "Kommentare in diesen Sprachen zulassen"
 
-#: templates/rules.php:105
+#: templates/rules.php:108
 msgid "Allow comments when country is unknown"
 msgstr "Kommentare bei unbekanntem Land zulassen"
 
-#: templates/rules.php:76
+#: templates/rules.php:79
 msgid "Allow comments with an unknown language"
 msgstr "Kommentare mit unbekannter Sprache zulassen"
 
-#: templates/rules.php:84
-#: templates/rules.php:96
+#: templates/rules.php:87
+#: templates/rules.php:99
 msgid "Allow listed countries"
 msgstr "Aufgeführte Länder zulassen"
 
@@ -100,7 +100,7 @@ msgstr "Native Pingbacks und Trackbacks erlauben"
 msgid "Allowed"
 msgstr "Erlaubt"
 
-#: src/class-settings.php:200
+#: src/class-settings.php:201
 msgid "An invalid or overlong regular expression was not saved. Enter one expression per line, without delimiters."
 msgstr "Ein ungültiger oder zu langer regulärer Ausdruck wurde nicht gespeichert. Gib pro Zeile einen Ausdruck ohne Begrenzungszeichen ein."
 
@@ -136,7 +136,7 @@ msgstr "Bewertung: kein Spam"
 msgid "Assessment: spam"
 msgstr "Bewertung: Spam"
 
-#: src/class-admin.php:420
+#: src/class-admin.php:421
 msgid "BBCode link markup"
 msgstr "BBCode-Links"
 
@@ -155,16 +155,16 @@ msgstr "Berücksichtigt nur bewertete Eingaben."
 msgid "Based on submissions recorded in the last %d days."
 msgstr "Berücksichtigt Eingaben, die in den letzten %d Tagen erfasst wurden."
 
-#: templates/rules.php:84
-#: templates/rules.php:96
+#: templates/rules.php:87
+#: templates/rules.php:99
 msgid "Block listed countries"
 msgstr "Aufgeführte Länder sperren"
 
-#: src/class-admin.php:419
+#: src/class-admin.php:420
 msgid "Blocked keyword"
 msgstr "Gesperrter Begriff"
 
-#: templates/rules.php:38
+#: templates/rules.php:41
 msgid "Blocked keywords"
 msgstr "Gesperrte Begriffe"
 
@@ -173,7 +173,7 @@ msgid "Can store names, email addresses and message text. Include this storage i
 msgstr "Kann Namen, E-Mail-Adressen und Nachrichtentexte speichern. Ergänze Deine Datenschutzhinweise, bevor Du diese Speicherung aktivierst."
 
 #: templates/integrations.php:71
-#: templates/rules.php:132
+#: templates/rules.php:135
 #: templates/settings.php:103
 msgid "Changes apply after saving."
 msgstr "Änderungen gelten nach dem Speichern."
@@ -217,7 +217,7 @@ msgstr "Aktiviere mindestens eine Integration, um Eingaben zu prüfen."
 msgid "Choose what Rocketsky Antispam stores, how long it keeps records and whether it sends notifications."
 msgstr "Lege fest, was Rocketsky Antispam speichert, wie lange Einträge erhalten bleiben und ob Benachrichtigungen versendet werden."
 
-#: templates/rules.php:64
+#: templates/rules.php:67
 msgid "Comment languages"
 msgstr "Kommentarsprachen"
 
@@ -236,7 +236,7 @@ msgstr "Abgewiesene Kommentare insgesamt"
 msgid "Comments stopped since the last statistics reset: %s."
 msgstr "Abgewiesene Kommentare seit dem letzten Löschen der Statistik: %s."
 
-#: templates/rules.php:49
+#: templates/rules.php:52
 msgid "Configured"
 msgstr "Eingerichtet"
 
@@ -256,7 +256,7 @@ msgstr "Bestätigter Spam unter den bewerteten Abweisungen."
 msgid "Content filters"
 msgstr "Inhaltsfilter"
 
-#: src/class-admin.php:422
+#: src/class-admin.php:423
 msgid "Content rule processing limit"
 msgstr "Verarbeitungslimit einer Inhaltsregel"
 
@@ -278,39 +278,39 @@ msgstr "Die Aktion konnte nicht ausgeführt werden. Prüfe die Eintrags-ID oder 
 msgid "Could not save your notice preferences. Please try again."
 msgstr "Deine Einstellung zur Anzeige der Hinweise konnte nicht gespeichert werden. Bitte versuche es erneut."
 
-#: templates/rules.php:92
+#: templates/rules.php:95
 msgid "Country check configuration"
 msgstr "Einstellungen der Länderprüfung"
 
-#: templates/rules.php:99
+#: templates/rules.php:102
 msgid "Country codes"
 msgstr "Ländercodes"
 
-#: src/class-admin.php:425
+#: src/class-admin.php:426
 msgid "Country filter"
 msgstr "Länderfilter"
 
-#: templates/rules.php:84
+#: templates/rules.php:87
 msgid "Country filter for comments"
 msgstr "Länderfilter für Kommentare"
 
-#: templates/rules.php:119
+#: templates/rules.php:122
 msgid "Country header"
 msgstr "HTTP-Header mit Länderkennung"
 
-#: templates/rules.php:95
+#: templates/rules.php:98
 msgid "Country rule"
 msgstr "Länderregel"
 
-#: templates/rules.php:107
+#: templates/rules.php:110
 msgid "Country source"
 msgstr "Quelle der Länderkennung"
 
-#: templates/rules.php:109
+#: templates/rules.php:112
 msgid "Country source available."
 msgstr "Länderquelle verfügbar."
 
-#: templates/rules.php:109
+#: templates/rules.php:112
 msgid "Country source unavailable. The unknown country setting applies."
 msgstr "Länderquelle nicht verfügbar. Die Einstellung für unbekannte Länder gilt."
 
@@ -455,7 +455,7 @@ msgstr "Verschlüsselung nicht verfügbar"
 msgid "English"
 msgstr "Englisch"
 
-#: templates/rules.php:125
+#: templates/rules.php:128
 msgid "Enter one IPv4 or IPv6 network in CIDR notation per line, up to 20. Only listed, directly connected proxies are trusted. Configure them to replace country headers sent by visitors."
 msgstr "Pro Zeile ein IPv4- oder IPv6-Netz im CIDR-Format, höchstens 20. Nur aufgeführte Proxys, die WordPress direkt kontaktieren, gelten als vertrauenswürdig. Konfiguriere sie so, dass sie vom Besucher mitgesendete Länderheader ersetzen."
 
@@ -520,7 +520,7 @@ msgstr "Formular und Prüftoken passen nicht zusammen"
 msgid "Form integration"
 msgstr "Formularintegration"
 
-#: src/class-admin.php:423
+#: src/class-admin.php:424
 msgid "Form plugin's spam check"
 msgstr "Spamprüfung des Formularplugins"
 
@@ -628,11 +628,11 @@ msgstr "JavaScript muss aktiviert sein. Schlägt die Prüfung fehl, sieht der Be
 msgid "Keep daily activity for"
 msgstr "Tagesstatistik aufbewahren für"
 
-#: templates/rules.php:66
+#: templates/rules.php:69
 msgid "Language detection runs on your website. Short or ambiguous comments may remain unrecognised."
 msgstr "Die Spracherkennung läuft auf Deiner Website. Kurze oder mehrdeutige Kommentare lassen sich möglicherweise nicht zuordnen."
 
-#: src/class-admin.php:424
+#: src/class-admin.php:425
 msgid "Language filter"
 msgstr "Sprachfilter"
 
@@ -643,11 +643,11 @@ msgstr "Sprachfilter"
 msgid "Last 7 days · %s"
 msgstr "Letzte 7 Tage · %s"
 
-#: templates/rules.php:74
+#: templates/rules.php:77
 msgid "Leave all languages unchecked to allow any language."
 msgstr "Ohne Auswahl sind alle Sprachen erlaubt."
 
-#: templates/rules.php:108
+#: templates/rules.php:111
 msgid "Local PHP GeoIP extension"
 msgstr "Lokale PHP-GeoIP-Erweiterung"
 
@@ -663,7 +663,7 @@ msgstr "Prüffelder fehlerhaft"
 msgid "Manage integrations"
 msgstr "Integrationen verwalten"
 
-#: src/class-admin.php:421
+#: src/class-admin.php:422
 msgid "Matched content pattern"
 msgstr "Textmuster erkannt"
 
@@ -724,9 +724,9 @@ msgstr "Diese Auswahl gilt nur für Dein Konto auf dieser Website. Sie ändert d
 #: templates/integrations.php:41
 #: templates/overview.php:30
 #: templates/provider.php:19
-#: templates/rules.php:49
-#: templates/rules.php:84
-#: templates/rules.php:96
+#: templates/rules.php:52
+#: templates/rules.php:87
+#: templates/rules.php:99
 msgid "Off"
 msgstr "Aus"
 
@@ -738,11 +738,11 @@ msgstr "Ein"
 msgid "On by default. Turns off new quarantine storage, country filters, summary emails and pingbacks/trackbacks. Content filters and statistics remain available."
 msgstr "Standardmässig aktiv. Verhindert neue Quarantäneeinträge, Länderfilter, E-Mail-Übersichten und Pingbacks/Trackbacks. Inhaltsfilter und Statistiken bleiben verfügbar."
 
-#: templates/rules.php:54
+#: templates/rules.php:57
 msgid "One expression per line, without delimiters. Up to 10 expressions of 256 bytes each. Test them with normal messages before saving."
 msgstr "Pro Zeile ein Ausdruck ohne Begrenzungszeichen. Höchstens 10 Ausdrücke mit je 256 Bytes. Teste sie vor dem Speichern auch mit normalen Nachrichten."
 
-#: templates/rules.php:40
+#: templates/rules.php:43
 msgid "One word or phrase per line. Matches ignore case and can occur within longer words. Leave empty to disable."
 msgstr "Pro Zeile ein Wort oder eine Wortgruppe. Gross- und Kleinschreibung wird nicht unterschieden. Treffer sind auch innerhalb längerer Wörter möglich. Leer lassen, um den Filter zu deaktivieren."
 
@@ -790,7 +790,7 @@ msgstr "Prüfungen bestanden"
 msgid "Passed local checks"
 msgstr "Lokale Prüfungen bestanden"
 
-#: templates/rules.php:52
+#: templates/rules.php:55
 msgid "Patterns"
 msgstr "Textmuster"
 
@@ -827,7 +827,7 @@ msgstr "Zurück"
 #: templates/integrations.php:50
 #: templates/overview.php:30
 #: templates/privacy-status.php:17
-#: templates/rules.php:88
+#: templates/rules.php:91
 #: templates/settings.php:34
 msgid "Privacy settings"
 msgstr "Datenschutzeinstellungen"
@@ -905,7 +905,7 @@ msgid "Quarantine storage configuration"
 msgstr "Quarantäneeinstellungen"
 
 #: src/class-admin.php:222
-#: src/class-admin.php:463
+#: src/class-admin.php:464
 msgid "Quarantine storage is unavailable."
 msgstr "Die Speicherung in der Quarantäne ist nicht verfügbar."
 
@@ -946,13 +946,17 @@ msgstr "Bewerte eine Eingabe aus Deinem Posteingang oder Deiner Eintragsliste. D
 msgid "Reference removed. Reviewed totals remain until their original expiry."
 msgstr "Referenz entfernt. Bewertete Fälle bleiben bis zu ihrem ursprünglichen Ablauf in der Statistik."
 
-#: templates/rules.php:49
+#: templates/rules.php:52
 msgid "Regular expressions"
 msgstr "Reguläre Ausdrücke"
 
-#: templates/rules.php:43
+#: templates/rules.php:46
 msgid "Reject BBCode link markup"
 msgstr "Eingaben mit BBCode-Links abweisen"
+
+#: templates/rules.php:38
+msgid "Reject repeated web links in names"
+msgstr "Eingaben mit wiederholten Weblinks im Namen abweisen"
 
 #: src/class-quarantine.php:396
 msgid "Rejected messages temporarily stored by this website."
@@ -963,6 +967,10 @@ msgstr "Abgewiesene Nachrichten, die diese Website vorübergehend speichert."
 #: templates/overview.php:44
 msgid "Rejection rate"
 msgstr "Ablehnungsrate"
+
+#: templates/rules.php:39
+msgid "Rejects submissions when the same web link appears in a recognized name field and another selected field. Links outside name fields alone do not trigger this rule."
+msgstr "Weist Eingaben ab, wenn derselbe Weblink in einem erkannten Namensfeld und einem weiteren geprüften Feld steht. Weblinks allein in Nachrichten oder Website-Feldern lösen diese Regel nicht aus."
 
 #: src/Integrations/class-divi.php:222
 msgid "Reload the form"
@@ -988,6 +996,10 @@ msgstr "Nach dieser Frist bei der geplanten Bereinigung gelöscht"
 #: templates/delivered-review.php:38
 msgid "Removes this reference without deleting the original entry. Reviewed totals remain until their 90-day expiry."
 msgstr "Entfernt diese Referenz. Der ursprüngliche Eintrag bleibt erhalten. Bewertete Fälle bleiben bis zu ihrem 90-Tage-Ablauf in der Statistik."
+
+#: src/class-admin.php:419
+msgid "Repeated link in name"
+msgstr "Wiederholter Link im Namen"
 
 #: templates/settings.php:53
 msgid "Retention and quarantine"
@@ -1125,7 +1137,7 @@ msgstr "Bewertung speichern"
 msgid "Save integrations"
 msgstr "Integrationen speichern"
 
-#: templates/rules.php:132
+#: templates/rules.php:135
 msgid "Save rules"
 msgstr "Regeln speichern"
 
@@ -1264,8 +1276,8 @@ msgstr "Es gelten die Spamspeichereinstellungen des Formulars. Für andere Abwei
 msgid "The plugin sets no cookies and uses no browser storage, fingerprints, external spam service or external IP lookup. It stores digests of used random tokens for up to two hours; scheduled cleanup removes expired digests. Daily aggregate counts are kept for the configured period (30 days by default). The total rejected-comment count stays until the statistics are reset. Optional quarantine encrypts selected names, email addresses and message fields on this website, for seven days by default, up to 30 days and 500 records. Password, hidden, payment and file fields are excluded. Privacy-conscious mode prevents new quarantine capture, country filters, administrator summary emails and pingbacks/trackbacks; it does not delete existing records. If pingbacks are allowed, WordPress requests the source page and may send it the sender's IP address. Optional country filters use local GeoIP data or metadata from explicitly trusted infrastructure; Rocketsky Antispam does not store the IP address. Optional daily administrator emails contain counts only. Optional cleanup permanently deletes WordPress spam comments older than the configured age. Scheduled cleanup depends on WordPress cron and can run late. WordPress privacy tools export or erase quarantine records matching the contact email address. WordPress, form plugins, hosting, mail delivery and backups have their own data handling. Adapt this notice to your enabled settings, retention, infrastructure and legal basis."
 msgstr "Das Plugin setzt keine Cookies und nutzt weder Browserspeicher noch Browser-Fingerprints, externe Spamdienste oder externe IP-Abfragen. Es speichert Hashwerte verwendeter Zufallstoken für bis zu zwei Stunden. Die geplante Bereinigung entfernt abgelaufene Hashwerte. Zusammengefasste Tageszahlen werden für die eingestellte Dauer aufbewahrt, standardmässig 30 Tage. Die Gesamtzahl abgewiesener Kommentare bleibt bis zum Zurücksetzen der Statistik erhalten. Die optionale Quarantäne speichert ausgewählte Namen, E-Mail-Adressen und Nachrichtenfelder verschlüsselt auf dieser Website. Die Frist beträgt standardmässig sieben Tage, höchstens 30 Tage. Es werden höchstens 500 Einträge gespeichert. Passwort-, versteckte, Zahlungs- und Dateifelder sind ausgeschlossen. Der datensparsame Modus verhindert neue Quarantäneeinträge, Länderfilter, E-Mail-Übersichten an die Administration und Pingbacks/Trackbacks. Bestehende Einträge werden dadurch nicht gelöscht. Sind Pingbacks erlaubt, ruft WordPress die Quellseite ab und kann ihr dabei die IP-Adresse des Absenders übermitteln. Optionale Länderfilter verwenden lokale GeoIP-Daten oder Metadaten ausdrücklich vertrauenswürdiger Infrastruktur. Rocketsky Antispam speichert die IP-Adresse nicht. Optionale tägliche E-Mails an die Administration enthalten nur zusammengefasste Zahlen. Die optionale Bereinigung löscht WordPress-Spamkommentare endgültig, sobald sie das eingestellte Alter überschreiten. Die geplante Bereinigung hängt vom WordPress-Zeitplan ab und kann sich verzögern. Die WordPress-Datenschutzwerkzeuge exportieren oder löschen Quarantäneeinträge, die zur angegebenen Kontakt-E-Mail-Adresse gehören. WordPress, Formularplugins, Hosting, E-Mail-Versand und Backups haben eigene Abläufe zur Datenverarbeitung. Passe diese Hinweise an Deine aktivierten Einstellungen, Aufbewahrungsfristen, Infrastruktur und Rechtsgrundlagen an."
 
-#: src/class-admin.php:459
-#: src/class-admin.php:498
+#: src/class-admin.php:460
+#: src/class-admin.php:499
 msgid "The quarantine record is unavailable."
 msgstr "Der Quarantäneeintrag ist nicht verfügbar."
 
@@ -1273,7 +1285,7 @@ msgstr "Der Quarantäneeintrag ist nicht verfügbar."
 msgid "The record is no longer available or could not be deleted."
 msgstr "Der Eintrag ist nicht mehr verfügbar oder konnte nicht gelöscht werden."
 
-#: src/class-guard.php:150
+#: src/class-guard.php:152
 msgid "The spam protection rejected this submission. Please check your message and try again."
 msgstr "Der Spamschutz hat diese Eingabe abgewiesen. Prüfe Deine Eingaben und versuche es erneut."
 
@@ -1285,10 +1297,10 @@ msgstr "Diese Zahlen behalten ihre ursprünglichen Datumsangaben und Zeitzonen. 
 msgid "These rates use reviewed cases only. They do not measure every submission to your website."
 msgstr "Diese Kennzahlen berücksichtigen nur bewertete Fälle. Sie messen nicht alle Eingaben auf Deiner Website."
 
-#: src/class-admin.php:455
-#: src/class-admin.php:493
-#: src/class-admin.php:532
-#: src/class-admin.php:571
+#: src/class-admin.php:456
+#: src/class-admin.php:494
+#: src/class-admin.php:533
+#: src/class-admin.php:572
 msgid "This action requires a form submission."
 msgstr "Diese Aktion erfordert das Absenden eines Formulars."
 
@@ -1328,15 +1340,15 @@ msgstr "Prüftoken bereits verwendet"
 msgid "Trackback or pingback"
 msgstr "Trackback oder Pingback"
 
-#: templates/rules.php:116
+#: templates/rules.php:119
 msgid "Trusted proxy configuration"
 msgstr "Konfiguration vertrauenswürdiger Proxys"
 
-#: templates/rules.php:108
+#: templates/rules.php:111
 msgid "Trusted proxy header"
 msgstr "Header eines vertrauenswürdigen Proxys"
 
-#: templates/rules.php:123
+#: templates/rules.php:126
 msgid "Trusted proxy networks"
 msgstr "Vertrauenswürdige Proxy-Netze"
 
@@ -1344,7 +1356,7 @@ msgstr "Vertrauenswürdige Proxy-Netze"
 msgid "Turn off privacy-conscious mode to allow pingbacks and trackbacks."
 msgstr "Deaktiviere den datensparsamen Modus, um Pingbacks und Trackbacks zu erlauben."
 
-#: templates/rules.php:88
+#: templates/rules.php:91
 msgid "Turn off privacy-conscious mode to configure country checks."
 msgstr "Deaktiviere den datensparsamen Modus, um Länderprüfungen zu konfigurieren."
 
@@ -1356,7 +1368,7 @@ msgstr "Deaktiviere den datensparsamen Modus, um E-Mail-Zusammenfassungen zu akt
 msgid "Turn off privacy-conscious mode to enable quarantine."
 msgstr "Deaktiviere den datensparsamen Modus, um die Quarantäne zu aktivieren."
 
-#: templates/rules.php:101
+#: templates/rules.php:104
 msgid "Two-letter country codes, separated by commas, e.g. CH, DE, FR."
 msgstr "Ländercodes mit zwei Buchstaben, durch Kommas getrennt, z. B. CH, DE, FR."
 
@@ -1392,7 +1404,7 @@ msgstr "Inhaltsfiltertreffer werden in dieser Spamablage gespeichert. Es gelten 
 msgid "Uses token and hidden field checks for Divi 4 and 5 contact forms."
 msgstr "Prüft Kontaktformulare von Divi 4 und 5 mit Prüftoken und einem versteckten Feld."
 
-#: templates/rules.php:86
+#: templates/rules.php:89
 msgid "Uses your local GeoIP extension or a trusted proxy to determine the connection's country. VPNs and proxies can affect the result. No external lookup service is used."
 msgstr "Ermittelt das Verbindungsland über Deine lokale GeoIP-Erweiterung oder einen vertrauenswürdigen Proxy. VPNs und Proxys können das Ergebnis beeinflussen. Es wird kein externer Abfragedienst genutzt."
 
@@ -1492,10 +1504,10 @@ msgstr "Du hast keine Berechtigung, diese Personendaten zu löschen."
 msgid "You cannot export this personal data."
 msgstr "Du hast keine Berechtigung, diese Personendaten zu exportieren."
 
-#: src/class-admin.php:452
-#: src/class-admin.php:490
-#: src/class-admin.php:529
-#: src/class-admin.php:568
+#: src/class-admin.php:453
+#: src/class-admin.php:491
+#: src/class-admin.php:530
+#: src/class-admin.php:569
 msgid "You do not have permission to perform this action."
 msgstr "Du hast keine Berechtigung, diese Aktion auszuführen."
 
@@ -1511,7 +1523,7 @@ msgstr "Dein Formularplugin regelt seine eigene Spamspeicherung und Aufbewahrung
 msgid "Your profile"
 msgstr "Dein Profil"
 
-#: src/class-guard.php:204
+#: src/class-guard.php:206
 msgid "Your submission could not be verified. Try again. If the error persists, reload the page and check that JavaScript is enabled."
 msgstr "Deine Eingabe konnte nicht geprüft werden. Versuche es erneut. Bleibt der Fehler bestehen, lade die Seite neu und prüfe, ob JavaScript aktiviert ist."
 

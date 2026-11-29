@@ -60,6 +60,8 @@ Signed tokens, a hidden field and one-use checks verify submissions. The optiona
 
 Keyword, BBCode-link and regular-expression filters inspect selected fields on this website. WordPress comments can also be filtered by language or country. Language detection uses a local heuristic; short or ambiguous text can return an unknown result, whose handling you can configure.
 
+Since 0.5.8, a local filter also rejects the same explicit web link appearing in a recognized name field and another non-name field. It uses native name field types where available, and a narrow list of existing name labels or Contact Form 7 tag names for plain text fields. A link in a message or website field alone does not trigger this rule. The rule is enabled by default and can be disabled under **Filter rules**. It remains available in privacy-conscious mode and does not contact any external services.
+
 Country filters need a local PHP GeoIP extension or a country header from explicitly trusted proxies. The proxy must replace headers supplied by visitors. Hosting maintains the local GeoIP source; the plugin does not download IP databases or contact a location service. VPNs and proxies can affect the result.
 
 Divi, registration and checkout integrations use technical checks only; content filters and quarantine do not apply. Classic WooCommerce checkout and final Store API checkout requests are checked before processing or payment. WooCommerce controls existing orders and drafts. Coverage for gateways, uploads and commercial add-ons is recorded in the integration documentation.

@@ -55,6 +55,7 @@ final class Settings {
 			'quarantine_enabled'       => false,
 			'quarantine_days'          => 7,
 			'spam_keywords'            => '',
+			'name_link_filter'         => true,
 			'bbcode_filter'            => false,
 			'spam_patterns'            => '',
 			'allowed_languages'        => array(),
@@ -148,7 +149,7 @@ final class Settings {
 	 */
 	private function normalize( array $input, bool $submitted ): array {
 		$result = $this->defaults();
-		foreach ( array_merge( Providers::ids(), array( 'allow_pingbacks', 'delete_on_uninstall', 'privacy_mode', 'quarantine_enabled', 'bbcode_filter', 'unknown_language_allowed', 'country_unknown_allowed', 'notify_admin' ) ) as $key ) {
+		foreach ( array_merge( Providers::ids(), array( 'allow_pingbacks', 'delete_on_uninstall', 'privacy_mode', 'quarantine_enabled', 'name_link_filter', 'bbcode_filter', 'unknown_language_allowed', 'country_unknown_allowed', 'notify_admin' ) ) as $key ) {
 			if ( array_key_exists( $key, $input ) ) {
 				$result[ $key ] = in_array( $input[ $key ] ?? false, array( true, 1, '1' ), true );
 			}

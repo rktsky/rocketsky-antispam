@@ -100,7 +100,7 @@ final class Formidable extends Adapter {
 		unset( $this->native_spam[ (int) $id ] );
 		$posted = $this->posted();
 		$data   = $this->content( $id, $posted );
-		$reason = $this->guard->check( 'formidable', $id, $posted, $data['fields'] );
+		$reason = $this->guard->check( 'formidable', $id, $posted, $data['fields'], false, $data['name_fields'] ?? array() );
 		if ( '' === $reason ) {
 			if ( $this->settings->enabled( 'formidable' ) ) {
 				$this->native_spam[ (int) $id ] = array(
@@ -224,15 +224,17 @@ final class Formidable extends Adapter {
 	 * types and administrator-only fields never enter rules or quarantine.
 	 *
 	 * @since 0.3.0
+	 * @since 0.5.8 Includes request-local name-field roles.
 	 * @param string $id Native positive form ID.
 	 * @param array  $posted Unslashed native request.
-	 * @return array{fields:array<string,string>,email:string,values:array} Bounded policy and native metadata selection.
+	 * @return array{fields:array<string,string>,email:string,name_fields:array<string,bool>,values:array} Bounded policy and native metadata selection.
 	 */
 	private function content( string $id, array $posted ): array {
 		$data        = array(
-			'fields' => array(),
-			'email'  => '',
-			'values' => array(),
+			'fields'      => array(),
+			'email'       => '',
+			'name_fields' => array(),
+			'values'      => array(),
 		);
 		$values      = isset( $posted['item_meta'] ) && is_array( $posted['item_meta'] ) ? $posted['item_meta'] : array();
 		$definitions = \FrmField::get_all_for_form( (int) $id, 200, 'exclude', 'exclude' );
@@ -260,7 +262,7 @@ final class Formidable extends Adapter {
 			}
 			$data['values'][ (int) $field->id ] = $value;
 			$label                              = isset( $field->name ) && is_string( $field->name ) ? $field->name : 'Field';
-			$this->add_content( $data, (string) $field->id . ': ' . $label, $value, 'email' === $field->type );
+			$this->add_content( $data, (string) $field->id . ': ' . $label, $value, 'email' === $field->type, 'name' === $field->type || ( 'text' === $field->type && $this->is_name_label( $label ) ) );
 			if ( count( $data['fields'] ) >= 30 ) {
 				break;
 			}

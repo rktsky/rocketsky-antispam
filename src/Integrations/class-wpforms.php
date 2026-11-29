@@ -125,7 +125,7 @@ final class WpForms extends Adapter {
 	public function check_wpforms( array $fields, array $entry, array $form ): void {
 		$form_id = isset( $form['id'] ) ? absint( $form['id'] ) : 0;
 		$data    = $this->wpforms_content( $fields, $form );
-		$reason  = $this->guard->check( 'wpforms', (string) $form_id, $this->posted(), $data['fields'] );
+		$reason  = $this->guard->check( 'wpforms', (string) $form_id, $this->posted(), $data['fields'], false, $data['name_fields'] ?? array() );
 
 		if ( '' === $reason ) {
 			$proof = $this->wpforms_fingerprint();
@@ -365,14 +365,16 @@ final class WpForms extends Adapter {
 	 * hidden/password/payment/upload fields never enter the selected collection.
 	 *
 	 * @since 0.2.0
+	 * @since 0.5.8 Includes request-local name-field roles.
 	 * @param array $fields Provider-sanitized field metadata and values.
 	 * @param array $form   Stored native field definitions.
-	 * @return array{fields:array<string,string>,email:string} Bounded selected data.
+	 * @return array{fields:array<string,string>,email:string,name_fields:array<string,bool>} Bounded selected data.
 	 */
 	private function wpforms_content( array $fields, array $form ): array {
 		$data = array(
-			'fields' => array(),
-			'email'  => '',
+			'fields'      => array(),
+			'email'       => '',
+			'name_fields' => array(),
 		);
 		foreach ( $fields as $id => $field ) {
 			$definition = $form['fields'][ $id ] ?? null;
@@ -380,7 +382,7 @@ final class WpForms extends Adapter {
 				continue;
 			}
 			$label = isset( $definition['label'] ) && is_string( $definition['label'] ) ? $definition['label'] : 'Field';
-			$this->add_content( $data, (string) $id . ': ' . $label, $field['value'], 'email' === $definition['type'] );
+			$this->add_content( $data, (string) $id . ': ' . $label, $field['value'], 'email' === $definition['type'], 'name' === $definition['type'] || ( 'text' === $definition['type'] && $this->is_name_label( $label ) ) );
 			if ( count( $data['fields'] ) >= 30 ) {
 				break;
 			}

@@ -84,15 +84,19 @@ abstract class Adapter {
 	 *
 	 * Flat multi-choice arrays are supported; nested data and objects are ignored.
 	 * Only a declared email field can populate the email export/erasure index.
+	 * Name roles are request-local metadata keyed by the same sanitized field keys;
+	 * they are not added to the retained content map.
 	 *
 	 * @since 0.2.0
-	 * @param array  $data  Selected values and optional email index, updated in place.
-	 * @param string $name  Native field name or label.
-	 * @param mixed  $value Provider value for an explicitly allowed field.
-	 * @param bool   $email Whether the native type is email.
+	 * @since 0.5.8 Tracks request-local native name-field roles.
+	 * @param array  $data       Selected values, email index and name roles, updated in place.
+	 * @param string $name       Native field name or label.
+	 * @param mixed  $value      Provider value for an explicitly allowed field.
+	 * @param bool   $email      Whether the native type is email.
+	 * @param bool   $name_field Whether the provider definition identifies a human name.
 	 * @return void
 	 */
-	protected function add_content( array &$data, string $name, $value, bool $email = false ): void {
+	protected function add_content( array &$data, string $name, $value, bool $email = false, bool $name_field = false ): void {
 		if ( count( $data['fields'] ) >= 30 || str_contains( $name, 'rktsky_antispam' ) || str_contains( $name, 'rktsky_as_' ) ) {
 			return;
 		}
@@ -114,11 +118,64 @@ abstract class Adapter {
 		}
 		$value                   = wp_check_invalid_utf8( substr( (string) $value, 0, 4096 ), true );
 		$data['fields'][ $name ] = $value;
+		if ( $name_field ) {
+			$data['name_fields'][ $name ] = true;
+		} else {
+			// A later value with the same sanitized key must not inherit a name role.
+			unset( $data['name_fields'][ $name ] );
+		}
 		if ( $email && '' === $data['email'] ) {
 			if ( is_email( $value ) ) {
 				$data['email'] = sanitize_email( $value );
 			}
 		}
+	}
+
+	/**
+	 * Recognizes only conventional human-name labels on declared plain text fields.
+	 *
+	 * The caller must supply the provider's stored field label and check its type.
+	 * Complete case-insensitive matches keep domain, company, account and file
+	 * names distinct; custom or ambiguous labels intentionally remain unclassified.
+	 *
+	 * @since 0.5.8
+	 * @param string $label Provider-defined label, never a submitted label.
+	 * @return bool Whether it identifies a human name.
+	 */
+	protected function is_name_label( string $label ): bool {
+		if ( strlen( $label ) > 160 ) {
+			return false;
+		}
+		return 1 === preg_match(
+			'/\A(?:name|your name|full name|your full name|first name|last name|given name|family name'
+			. '|dein name|ihr name|vorname|nachname|vor- und nachname|vollständiger name'
+			. '|nom|votre nom|nom complet|prénom|votre prénom|nom de famille'
+			. '|nome|il tuo nome|il suo nome|nome completo|cognome|nome e cognome'
+			. '|nombre|tu nombre|su nombre|nombre completo|apellido|apellidos|nombre y apellidos)\z/iu',
+			trim( $label )
+		);
+	}
+
+	/**
+	 * Recognizes conventional Contact Form 7 text tag names without inspecting values.
+	 *
+	 * Contact Form 7 has no separate name tag type; field captions live in markup.
+	 * Exact conventional identifiers support name fields while leaving unrelated
+	 * text tags, such as domain-name and company-name, unclassified.
+	 *
+	 * @since 0.5.8
+	 * @param string $tag Native declared text tag name.
+	 * @return bool Whether the identifier denotes a human name.
+	 */
+	protected function is_name_tag( string $tag ): bool {
+		return strlen( $tag ) <= 160 && 1 === preg_match(
+			'/\A(?:name|your[-_]name|full[-_]name|first[-_]name|last[-_]name|given[-_]name|family[-_]name'
+			. '|dein[-_]name|ihr[-_]name|vorname|nachname'
+			. '|nom|votre[-_]nom|nom[-_]complet|prenom|prénom|nom[-_]famille'
+			. '|nome|tuo[-_]nome|nome[-_]completo|cognome'
+			. '|nombre|tu[-_]nombre|su[-_]nombre|nombre[-_]completo|apellido|apellidos)\z/iu',
+			$tag
+		);
 	}
 
 	/**

@@ -92,7 +92,7 @@ final class Fluent extends Adapter {
 		unset( $this->native_spam[ (int) $id ], $this->observed[ (int) $id ] );
 		$posted = $this->proof( $this->posted() );
 		$data   = $this->content( $definitions, $form_data );
-		$reason = $this->guard->check( 'fluentforms', $id, $posted, $data['fields'] );
+		$reason = $this->guard->check( 'fluentforms', $id, $posted, $data['fields'], false, $data['name_fields'] ?? array() );
 		if ( '' === $reason && $this->settings->enabled( 'fluentforms' ) ) {
 			$this->observed[ (int) $id ] = $this->fingerprint( $id, $posted );
 		}
@@ -253,15 +253,17 @@ final class Fluent extends Adapter {
 	 * flat numeric indexes only. Formatting never changes Fluent's own formData.
 	 *
 	 * @since 0.3.0
+	 * @since 0.5.8 Includes request-local name-field roles.
 	 * @param array $definitions Native essential definitions, including raw metadata.
 	 * @param array $values Native sanitized field collection.
-	 * @return array{fields:array<string,string>,email:string,response:array} Bounded policy and native response values.
+	 * @return array{fields:array<string,string>,email:string,name_fields:array<string,bool>,response:array} Bounded policy and native response values.
 	 */
 	private function content( array $definitions, array $values ): array {
 		$data = array(
-			'fields'   => array(),
-			'email'    => '',
-			'response' => array(),
+			'fields'      => array(),
+			'email'       => '',
+			'name_fields' => array(),
+			'response'    => array(),
 		);
 		foreach ( array_slice( $definitions, 0, 200, true ) as $name => $field ) {
 			if ( ! is_string( $name ) || strlen( $name ) > 160 || str_contains( $name, 'rktsky_' ) || ! is_array( $field ) || ! isset( $field['element'], $field['raw']['element'], $values[ $name ] ) || $field['element'] !== $field['raw']['element'] || ! in_array( $field['element'], array( 'input_text', 'textarea', 'input_email', 'input_url', 'input_name', 'input_number', 'input_date', 'select', 'input_radio', 'input_checkbox' ), true ) ) {
@@ -288,7 +290,7 @@ final class Fluent extends Adapter {
 			}
 			$data['response'][ $name ] = $value;
 			$label                     = isset( $field['raw']['settings']['label'] ) && is_string( $field['raw']['settings']['label'] ) ? $field['raw']['settings']['label'] : $name;
-			$this->add_content( $data, $name . ': ' . $label, $value, 'input_email' === $type );
+			$this->add_content( $data, $name . ': ' . $label, $value, 'input_email' === $type, 'input_name' === $type || ( 'input_text' === $type && $this->is_name_label( $label ) ) );
 			if ( count( $data['fields'] ) >= 30 ) {
 				break;
 			}

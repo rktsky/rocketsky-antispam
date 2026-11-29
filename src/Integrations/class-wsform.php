@@ -124,7 +124,7 @@ final class WsForm extends Adapter {
 		$id     = (string) (int) $submission->form_id;
 		$posted = $this->posted();
 		$data   = $this->content( $submission );
-		$reason = $this->guard->check( 'wsform', $id, $posted, $data['fields'] );
+		$reason = $this->guard->check( 'wsform', $id, $posted, $data['fields'], false, $data['name_fields'] ?? array() );
 		if ( '' === $reason && $this->settings->enabled( 'wsform' ) ) {
 			$this->observed[ spl_object_id( $submission ) ] = array(
 				'object' => $submission,
@@ -224,13 +224,15 @@ final class WsForm extends Adapter {
 	 * IDs/types and are bounded; provider fallback duplicates are not copied.
 	 *
 	 * @since 0.3.0
+	 * @since 0.5.8 Includes request-local name-field roles.
 	 * @param object $submission Native prepared submission.
-	 * @return array{fields:array<string,string>,email:string} Selected public text values.
+	 * @return array{fields:array<string,string>,email:string,name_fields:array<string,bool>} Selected public text values.
 	 */
 	private function content( $submission ): array {
 		$data        = array(
-			'fields' => array(),
-			'email'  => '',
+			'fields'      => array(),
+			'email'       => '',
+			'name_fields' => array(),
 		);
 		$definitions = \WS_Form_Common::get_fields_from_form( $submission->form_object, true );
 		if ( ! is_array( $definitions ) || ! isset( $submission->meta ) || ! is_array( $submission->meta ) ) {
@@ -266,7 +268,7 @@ final class WsForm extends Adapter {
 				continue;
 			}
 			$label = isset( $field->label ) && is_string( $field->label ) ? $field->label : 'Field';
-			$this->add_content( $data, $key . ': ' . $label, $value, 'email' === $field->type );
+			$this->add_content( $data, $key . ': ' . $label, $value, 'email' === $field->type, 'text' === $field->type && $this->is_name_label( $label ) );
 			if ( count( $data['fields'] ) >= 30 ) {
 				break;
 			}

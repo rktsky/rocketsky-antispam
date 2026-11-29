@@ -30,10 +30,12 @@ namespace Rktsky\Antispam {
 		 * @param string $id Native form identifier.
 		 * @param array  $posted Technical transport.
 		 * @param array  $fields Selected public fields.
+		 * @param bool $technical_only Whether content rules are excluded.
+		 * @param array $name_fields Selected native name role map.
 		 * @return string Synthetic configured reason.
 		 */
-		public function check( string $provider, string $id, array $posted, array $fields ): string {
-			$this->checks[] = array( $provider, $id, $posted, $fields );
+		public function check( string $provider, string $id, array $posted, array $fields, bool $technical_only = false, array $name_fields = array() ): string {
+			$this->checks[] = array( $provider, $id, $posted, $fields, $technical_only, $name_fields );
 			return $this->reason;}
 		/**
 		 * Provides deterministic neutral retry text.
@@ -45,7 +47,7 @@ namespace Rktsky\Antispam {
 			return 'Please retry <safely>.';}
 		/** Classifies only the fixed synthetic policy verdict. @since 0.5.0 @param string $reason Synthetic reason. @return bool Whether it is a content verdict. */
 		public static function is_content_reason( string $reason ): bool {
-			return in_array( $reason, array( 'keyword', 'bbcode', 'pattern', 'language', 'country' ), true );
+			return in_array( $reason, array( 'keyword', 'bbcode', 'pattern', 'language', 'country', 'name_link' ), true );
 		}
 		/** Supplies the separate fixed content error. @since 0.5.0 @return string Synthetic public message. */
 		public function spam_message(): string {
@@ -330,12 +332,22 @@ namespace {
 	$capture       = end( $quarantine->captured );
 	rktsky_extra_expect( isset( $result['rktsky_antispam'] ) && '7' === $check[1], 'Final Formidable rejection must be visible and bound to native form.' );
 	rktsky_extra_expect( 4 === count( $check[3] ) && ! str_contains( json_encode( $check[3] ), 'secret' ), 'Formidable selected values must exclude sensitive/unknown/compound extra parts.' );
+	rktsky_extra_expect( array( '3: Field 3' => true ) === $check[5], 'Formidable retains native compound name roles without examining value or label.' );
 	rktsky_extra_expect( 'fixture@example.invalid' === $capture[4], 'Only declared email may populate the quarantine subject index.' );
 	$count = count( $guard->checks );
 	$prior = array( 'native' => 'Earlier error' );
 	rktsky_extra_expect( $prior === $formidable->validate( $prior, (object) array( 'id' => 7 ) ) && count( $guard->checks ) === $count, 'Existing Formidable validation errors must remain intact.' );
 	$guard->reason = '';
 	rktsky_extra_expect( '' === $formidable->validate( '', (object) array( 'id' => 7 ) ), 'Successful Formidable proof must preserve the native empty result.' );
+	$original_definitions = FrmField::$definitions[7];
+	$original_metadata = $_POST['item_meta'];
+	FrmField::$definitions[7][] = (object) array( 'id' => 11, 'type' => 'text', 'name' => 'Your name' );
+	FrmField::$definitions[7][] = (object) array( 'id' => 12, 'type' => 'text', 'name' => 'Domain name' );
+	$_POST['item_meta'] += array( 11 => 'Example Person', 12 => 'example.invalid' );
+	$formidable->validate( '', (object) array( 'id' => 7 ) );
+	rktsky_extra_expect( array( '3: Field 3' => true, '11: Your name' => true ) === end( $guard->checks )[5], 'Formidable generic roles recognize exact stored name labels without treating a domain as a name.' );
+	FrmField::$definitions[7] = $original_definitions;
+	$_POST['item_meta'] = $original_metadata;
 	$trap        = 'rktsky_as_' . str_repeat( 'a', 20 );
 	$transport   = http_build_query(
 		array(
@@ -393,6 +405,14 @@ namespace {
 	$_POST                            = array( 'data' => $transport );
 	$fluent->validate( array(), $values, (object) array( 'id' => 8 ), $bad );
 	rktsky_extra_expect( 1 === count( end( $guard->checks )[3] ), 'Fluent parsed/raw type mismatches must not enter rules or quarantine.' );
+	$role_definitions = array(
+		'person' => array( 'element' => 'input_name', 'raw' => array( 'element' => 'input_name', 'settings' => array( 'label' => 'Contact' ) ) ),
+		'first'  => array( 'element' => 'input_text', 'raw' => array( 'element' => 'input_text', 'settings' => array( 'label' => 'PRÉNOM' ) ) ),
+		'domain' => array( 'element' => 'input_text', 'raw' => array( 'element' => 'input_text', 'settings' => array( 'label' => 'Nom de domaine' ) ) ),
+		'url'    => array( 'element' => 'input_url', 'raw' => array( 'element' => 'input_url', 'settings' => array( 'label' => 'Nom' ) ) ),
+	);
+	$fluent->validate( array(), array( 'person' => array( 'first_name' => 'Example', 'last_name' => 'Person' ), 'first' => 'Example', 'domain' => 'example.invalid', 'url' => 'https://example.invalid/' ), (object) array( 'id' => 8 ), $role_definitions );
+	rktsky_extra_expect( array( 'person: Contact' => true, 'first: PRÉNOM' => true ) === end( $guard->checks )[5], 'Fluent keeps typed names and exact case-insensitive translated labels separate from domains and URL types.' );
 	$native_fields = array();
 	foreach ( array(
 		1 => 'textarea',
@@ -478,6 +498,20 @@ namespace {
 	$check      = end( $guard->checks );
 	rktsky_extra_expect( 'danger' === $result[0]['type'] && false === $result[0]['form_hide'] && 'message' === $result[0]['action'], 'WS rejection must use visible native actions while keeping the form available.' );
 	rktsky_extra_expect( 2 === count( $check[3] ) && ! str_contains( json_encode( $check[3] ), 'secret' ), 'WS metadata must match declared safe IDs/types and exclude protected/fallback/sensitive data.' );
+	$role_submission = clone $submission;
+	$role_submission->form_object = clone $submission->form_object;
+	$role_submission->form_object->fields = array(
+		(object) array( 'id' => 11, 'type' => 'text', 'label' => 'Il tuo nome' ),
+		(object) array( 'id' => 12, 'type' => 'text', 'label' => 'Company name' ),
+		(object) array( 'id' => 13, 'type' => 'url', 'label' => 'Name' ),
+	);
+	$role_submission->meta = array(
+		'field_11' => array( 'id' => 11, 'type' => 'text', 'value' => 'Example Person' ),
+		'field_12' => array( 'id' => 12, 'type' => 'text', 'value' => 'Example Company' ),
+		'field_13' => array( 'id' => 13, 'type' => 'url', 'value' => 'https://example.invalid/' ),
+	);
+	$ws->validate( array(), 'submit', $role_submission );
+	rktsky_extra_expect( array( 'field_11: Il tuo nome' => true ) === end( $guard->checks )[5], 'WS name roles use exact native text labels, not company names or URL fields.' );
 	$before  = count( $guard->checks );
 	$earlier = array( array( 'action' => 'native' ) );
 	rktsky_extra_expect( $earlier === $ws->validate( $earlier, 'submit', $submission ) && count( $guard->checks ) === $before, 'WS earlier validation actions must be preserved.' );
@@ -573,5 +607,45 @@ namespace {
 		$elementor->process( $elementor_record, $elementor_handler );
 		rktsky_extra_expect( $expected === ( $elementor_handler->errors['rktsky_antispam'] ?? '' ) && array( $expected ) === $elementor_handler->messages, 'The Elementor before-actions fallback must reject without a namespace fatal: ' . $reason );
 	}
+
+	$elementor_role_record = new class() {
+		/**
+		 * Supplies native definitions for an independent field-role contract.
+		 *
+		 * @since 0.5.8
+		 * @param string $key Native form setting.
+		 * @return string|array Fixed form scope or declared fields.
+		 */
+		public function get_form_settings( string $key ) {
+			return 'id' === $key ? 'fixture_elementor_roles' : array(
+				array( 'custom_id' => 'person', 'field_type' => 'text', 'field_label' => 'Your Name' ),
+				array( 'custom_id' => 'domain', 'field_type' => 'text', 'field_label' => 'Domain name' ),
+				array( 'custom_id' => 'url', 'field_type' => 'url', 'field_label' => 'Name' ),
+			);
+		}
+
+		/**
+		 * Supplies synthetic processed fields matching those definitions.
+		 *
+		 * @since 0.5.8
+		 * @param string $key Native record collection.
+		 * @return array Synthetic declared values.
+		 */
+		public function get( string $key ): array {
+			return 'fields' === $key ? array(
+				'person' => array( 'type' => 'text', 'value' => 'Example Person' ),
+				'domain' => array( 'type' => 'text', 'value' => 'example.invalid' ),
+				'url'    => array( 'type' => 'url', 'value' => 'https://example.invalid/' ),
+			) : array();
+		}
+	};
+	// A fresh provider handler must have no errors from the preceding, intentionally rejected request.
+	$role_handler = clone $elementor_handler;
+	$role_handler->errors = array();
+	$role_handler->messages = array();
+	$guard->reason = '';
+	$count = count( $guard->checks );
+	$elementor->validate( $elementor_role_record, $role_handler );
+	rktsky_extra_expect( $count + 1 === count( $guard->checks ) && array( 'person: Your Name' => true ) === end( $guard->checks )[5], 'Elementor name roles use the stored label and the matching native text type.' );
 	echo 'Extra-form adapter contracts: ' . $GLOBALS['extra_assertions'] . " assertions passed.\n";
 }

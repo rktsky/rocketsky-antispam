@@ -416,6 +416,7 @@ final class Admin {
 			'malformed'     => __( 'Malformed protection fields', 'rocketsky-antispam' ),
 			'context'       => __( 'Form does not match token', 'rocketsky-antispam' ),
 			'rest'          => __( 'Unprotected comment request', 'rocketsky-antispam' ),
+			'name_link'     => __( 'Repeated link in name', 'rocketsky-antispam' ),
 			'keyword'       => __( 'Blocked keyword', 'rocketsky-antispam' ),
 			'bbcode'        => __( 'BBCode link markup', 'rocketsky-antispam' ),
 			'pattern'       => __( 'Matched content pattern', 'rocketsky-antispam' ),

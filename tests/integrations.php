@@ -62,10 +62,11 @@ namespace Rktsky\Antispam {
 		 * @param array  $posted Synthetic submitted controls.
 		 * @param array  $fields Selected native content fields.
 		 * @param bool $technical_only Whether content rules are excluded.
+		 * @param array $name_fields Selected native name role map.
 		 * @return string Configured synthetic verdict.
 		 */
-		public function check( string $provider, string $form_id, array $posted, array $fields = array(), bool $technical_only = false ): string {
-			$this->checks[] = array( $provider, $form_id, $posted, $fields, $technical_only );
+		public function check( string $provider, string $form_id, array $posted, array $fields = array(), bool $technical_only = false, array $name_fields = array() ): string {
+			$this->checks[] = array( $provider, $form_id, $posted, $fields, $technical_only, $name_fields );
 			return $technical_only && self::is_content_reason( $this->reason ) ? '' : $this->reason;
 		}
 		/**
@@ -76,7 +77,7 @@ namespace Rktsky\Antispam {
 		 * @return bool Whether the configured verdict is a content match.
 		 */
 		public static function is_content_reason( string $reason ): bool {
-			return in_array( $reason, array( 'keyword', 'bbcode', 'pattern', 'language', 'country' ), true );
+			return in_array( $reason, array( 'keyword', 'bbcode', 'pattern', 'language', 'country', 'name_link' ), true );
 		}
 		/**
 		 * Supplies a visible content-rejection fixture message.
@@ -741,6 +742,7 @@ namespace {
 	$capture = end( $quarantine->captured );
 	integration_expect( $capture[3] === array( 'content' => 'Synthetic message', 'name' => 'Synthetic author', 'email' => 'fixture@example.invalid', 'url' => 'https://example.invalid/' ) && $capture[4] === 'fixture@example.invalid', 'Comment capture must exclude IP, user agent and technical controls.' );
 	integration_expect( end( $guard->checks )[3] === $capture[3], 'Comment content rules and retention must use the same selected field contract.' );
+	integration_expect( array( 'name' => true ) === end( $guard->checks )[5], 'Only the native comment author receives the name role; website, email and message remain ordinary content.' );
 	$count = count( $quarantine->captured );
 	try {
 		$adapter->check_comment( array( 'comment_type' => 'trackback', 'comment_post_ID' => 91, 'comment_content' => 'Must not be retained' ) );
@@ -750,6 +752,7 @@ namespace {
 	$quarantine->active = false;
 	$adapter->check_rest_comment( $comment, new WP_REST_Request() );
 	integration_expect( count( $quarantine->captured ) === $count, 'The quarantine service opt-out must prevent capture.' );
+	integration_expect( array( 'name' => true ) === end( $guard->checks )[5], 'REST comments use the same native name role as ordinary comments.' );
 	$quarantine->active = true;
 	$guard->reason = '';
 	$_POST = array( 'rktsky_antispam_token' => 'native-comment-proof' );
@@ -765,6 +768,17 @@ namespace {
 	$guard->reason = 'pattern';
 	$adapter->check_cf7( false, $submission );
 	integration_expect( end( $quarantine->captured )[3] === array( 'message' => 'Synthetic CF7 message', 'email' => 'fixture@example.invalid' ), 'CF7 must capture declared allowed tags only, excluding hidden/file/technical/unknown fields.' );
+	$original_tags = WPCF7_ContactForm::$current->tags;
+	$original_values = $submission->posted;
+	WPCF7_ContactForm::$current->tags = array_merge( $original_tags, array( (object) array( 'basetype' => 'text', 'name' => 'your-name' ), (object) array( 'basetype' => 'text', 'name' => 'domain-name' ), (object) array( 'basetype' => 'url', 'name' => 'dein-name' ) ) );
+	$submission->posted += array( 'your-name' => 'Example Person', 'domain-name' => 'example.invalid', 'dein-name' => 'https://example.invalid/' );
+	$adapter->check_cf7( false, $submission );
+	integration_expect( array( 'your-name' => true ) === end( $guard->checks )[5], 'CF7 marks only an exact name identifier on a declared native text tag; domain and URL tags remain ordinary content.' );
+	WPCF7_ContactForm::$current->tags[] = (object) array( 'basetype' => 'url', 'name' => 'your-name' );
+	$adapter->check_cf7( false, $submission );
+	integration_expect( array() === end( $guard->checks )[5], 'Replacing a selected field with the same key but a non-name definition clears the earlier role.' );
+	WPCF7_ContactForm::$current->tags = $original_tags;
+	$submission->posted = $original_values;
 	$count = count( $guard->checks );
 	$adapter->check_cf7( true, $submission );
 	integration_expect( count( $guard->checks ) === $count + 1 && end( $quarantine->captured )[2] === 'native_spam', 'Earlier CF7 spam must retain its verdict after a technical proof check.' );
@@ -791,6 +805,7 @@ namespace {
 	$adapter->check_gravity( array( 'is_valid' => true, 'form' => $gf_form ), 'form-submit' );
 	$selected = end( $quarantine->captured )[3];
 	integration_expect( count( $selected ) === 4 && in_array( 'First', $selected, true ) && ! in_array( 'hidden-secret', $selected, true ) && ! in_array( 'payment-secret', $selected, true ) && ! in_array( 'admin-secret', $selected, true ), 'GF must use declared scalar/compound input IDs and exclude hidden/payment/admin/unknown fields.' );
+	integration_expect( array( '3.3: Message' => true, '3.6: Message' => true ) === end( $guard->checks )[5], 'GF native compound name inputs retain their role even when the form designer uses a custom label.' );
 	$adapter->check_gravity( array( 'is_valid' => false, 'form' => $gf_form ), 'form-submit' );
 	$count = count( $quarantine->captured );
 	integration_expect( true === $adapter->observe_gravity_spam( true, $gf_form ), 'Native GF spam must remain true without requesting entry contents.' );
@@ -810,12 +825,33 @@ namespace {
 	$adapter->check_gravity( array( 'is_valid' => true, 'form' => $gf_form ), 'api-validate' );
 	$adapter->track_gravity_entry( array( 'id' => 733, 'status' => 'active' ), $gf_form );
 	integration_expect( count( $feedback->tracked ) === $count, 'GF validation-only contexts must not invent a persisted quality observation.' );
+	$label_name = clone $text_field;
+	$label_name->id = 7;
+	$label_name->label = 'Dein Name';
+	$label_domain = clone $text_field;
+	$label_domain->id = 8;
+	$label_domain->label = 'Domain name';
+	$website = clone $text_field;
+	$website->id = 9;
+	$website->type = 'website';
+	$website->label = 'Name';
+	$name_form = array( 'id' => 18, 'fields' => array( $label_name, $label_domain, $website ) );
+	$_POST += array( 'input_7' => 'Example Person', 'input_8' => 'example.invalid', 'input_9' => 'https://example.invalid/' );
+	$adapter->check_gravity( array( 'is_valid' => true, 'form' => $name_form ), 'api-validate' );
+	integration_expect( array( '7: Dein Name' => true ) === end( $guard->checks )[5], 'GF generic input roles use exact stored labels and never reinterpret a native website or domain name.' );
+	$name_form['id'] = 19;
+	$adapter->abort_gravity( false, $name_form );
+	integration_expect( array( '7: Dein Name' => true ) === end( $guard->checks )[5], 'The GF final content-check path receives the same declared role map as validation.' );
 	$guard->reason = 'keyword';
 
 	$wp_form = array( 'id' => 21, 'fields' => array( 1 => array( 'type' => 'textarea', 'label' => 'Message' ), 2 => array( 'type' => 'email', 'label' => 'Email' ), 3 => array( 'type' => 'hidden', 'label' => 'Internal' ), 4 => array( 'type' => 'password', 'label' => 'Password' ), 5 => array( 'type' => 'name', 'label' => 'Name' ) ) );
 	$wp_fields = array( 1 => array( 'type' => 'textarea', 'value' => 'Formatted message', 'raw' => 'raw-secret' ), 2 => array( 'type' => 'email', 'value' => 'fixture@example.invalid' ), 3 => array( 'type' => 'hidden', 'value' => 'hidden-secret' ), 4 => array( 'type' => 'password', 'value' => 'password-secret' ) );
 	$adapter->check_wpforms( $wp_fields, array( 'raw' => 'secret' ), $wp_form );
 	integration_expect( end( $quarantine->captured )[3] === array( '1: Message' => 'Formatted message', '2: Email' => 'fixture@example.invalid' ), 'WPForms capture must use safe matching native types and the formatted value property only.' );
+	$roles_form = array( 'id' => 22, 'fields' => array( 5 => array( 'type' => 'name', 'label' => 'Contact' ), 6 => array( 'type' => 'text', 'label' => 'Nombre completo' ), 7 => array( 'type' => 'url', 'label' => 'Name' ), 8 => array( 'type' => 'text', 'label' => 'Username' ), 9 => array( 'type' => 'text', 'label' => 'Name' ) ) );
+	$roles_fields = array( 5 => array( 'type' => 'name', 'value' => 'Example Person' ), 6 => array( 'type' => 'text', 'value' => 'Example Person' ), 7 => array( 'type' => 'url', 'value' => 'https://example.invalid/' ), 8 => array( 'type' => 'text', 'value' => 'example-user' ), 9 => array( 'type' => 'textarea', 'value' => 'Type mismatch' ) );
+	$adapter->check_wpforms( $roles_fields, array(), $roles_form );
+	integration_expect( array( '5: Contact' => true, '6: Nombre completo' => true ) === end( $guard->checks )[5], 'WPForms accepts native typed names and conventional stored text labels, never URL, username or mismatched types.' );
 	$adapter->begin_wpforms( $wp_form );
 	integration_expect( 'native rejection' === $adapter->observe_wpforms_honeypot( 'native rejection', $wp_fields, array(), $wp_form ), 'WPForms original honeypot verdict must remain unchanged.' );
 	$count = count( $quarantine->captured );
