@@ -691,7 +691,13 @@ try {
 					if ( '' !== $kind ) {
 						rktsky_routing_expect( empty( $result['confirmation_redirect'] ) && str_contains( (string) ( $result['confirmation_message'] ?? '' ), 'spam protection rejected' ), 'Owned native spam must return a visible rejection instead of a success redirect.' );
 						$notes = GFAPI::get_notes( array( 'entry_id' => $id ) );
-						rktsky_routing_expect( count( array_filter( $notes, static fn( $note ) => 'Rocketsky Antispam' === $note->user_name ) ) === 1, 'The original provider must create one Rocketsky Antispam spam note.' ); }
+						if ( 'gf_typed_name_link' === $case ) {
+							// The native Name field's own spam rule takes precedence in both tested provider versions.
+							rktsky_routing_expect( is_array( $notes ) && 1 === count( $notes ) && 'Honeypot Spam Filter' === $notes[0]->user_name, 'The overlapping typed-name result must keep one original provider spam note, without replacement or duplicate.' );
+						} else {
+							rktsky_routing_expect( count( array_filter( $notes, static fn( $note ) => 'Rocketsky Antispam' === $note->user_name ) ) === 1, 'The original provider must create one Rocketsky Antispam spam note.' );
+						}
+					}
 					if ( 'gf_unspam' === $case ) {
 						GFAPI::update_entry_property( $id, 'status', 'active' );
 						$status = $feedback->status( 'gravityforms', $id );
