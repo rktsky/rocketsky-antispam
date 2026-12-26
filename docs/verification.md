@@ -6,6 +6,38 @@ below describe their stated historical versions, rather than today's open gaps.
 The [0.5.8 name-link filter verification](name-link-filter.md) records the
 29.11.2026 update, including exact native Gravity Forms and package checks.
 
+## WordPress 7.2 (Rocketsky Antispam 0.5.9)
+
+WordPress 7.2's default KSES parser removes the `<noscript>` element from the
+shared form fragment. The renderer now filters the protection fields with
+`wp_kses()` and outputs the fixed `<noscript>` wrapper with escaped translated
+text. [WordPress 7.2 source](https://github.com/WordPress/WordPress/blob/7.2/wp-includes/kses.php#L1617-L1624)
+
+An isolated PHP 8.3.36 and MariaDB 10.11.19 installation ran the official Core
+update from 7.1.5 to 7.2 with 0.5.8 active, followed by a ZIP update to 0.5.9.
+Readback confirmed existing settings, counters and test records. On 7.2 the
+comment form rendered one notice and accepted an ordinary comment. The dashboard,
+settings tabs, shared output hooks, Gravity Forms 3.2.3.1 and Contact Form 7
+6.2.4.1 with Flamingo 2.7.0 passed their relevant tests. Separate native checks
+covered rendering and valid submission with Formidable Forms 7.3, Fluent Forms
+7.0.1 and WS Form 1.12.27. Some synthetic paths logged PHP warnings in Gravity
+Forms itself. Their assertions passed.
+
+Plugin Check 2.2.0 completed with its runtime runner and zero findings in both
+the default run and the run with low-severity and experimental checks enabled.
+WPCS, the exception inventory and all five bundled
+locale catalogues passed. The checked WordPress.org-channel ZIP contains 77 files
+from `7e23ebbc5d22cea03017574fb178e13c7d7895cb`. Rebuilding after the test-only
+commit `0332c720b207c98aabb6654f2ca11bd2f309d0bf` yielded the same SHA-256
+`cf4547537b12600286916d9a94b1e17261b542310c1961707f427efa662c7c10`.
+
+The WooCommerce Store API batch test was already failing on [WordPress 7.1.5](https://github.com/rktsky/rocketsky-antispam/actions/runs/45214240813)
+and [WordPress 7.2](https://github.com/rktsky/rocketsky-antispam/actions/runs/50809669078/job/156804269987).
+The [compatibility workflow](https://github.com/rktsky/rocketsky-antispam/actions/runs/51922911002)
+tracks the complete matrix for the 0.5.9 update.
+
+## Original and extended integration verification
+
 Prüfdatum: 7. November 2026. Dieses Dokument enthält getrennte Nachweise für die ursprüngliche Abschlussrunde 0.2.0, die Erweiterung 0.3.0 und die lokalen Divi-Originaltests für 0.3.1. Die Baseline 0.2.0 wurde im Commit `2fe1955` geprüft; ihr sequentieller Gesamtlauf startete auf `114ec9a`, dessen einziger Unterschied die CI-Konfiguration ist. Die weiter unten verlinkten GitHub-Läufe belegen jeweils ihren angegebenen Commit. Die anschliessende lokale Divi-Abnahme wird als eigener Nachweis ausgewiesen.
 
 ## Native WordPress-Prüfungen
