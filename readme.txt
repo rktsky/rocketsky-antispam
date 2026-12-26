@@ -4,8 +4,8 @@ Donate link: https://ko-fi.com/rocketsky
 Tags: antispam, spam, contact form 7, gravity forms, wpforms
 Requires at least: 6.6
 Requires PHP: 8.2
-Tested up to: 7.1
-Stable tag: 0.5.8
+Tested up to: 7.2
+Stable tag: 0.5.9
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -96,8 +96,11 @@ Ask in this plugin's WordPress.org support forum with versions and reproduction 
 
 == Changelog ==
 
+= 0.5.9 =
+* Test with WordPress 7.2.
+
 = 0.5.8 =
-* Reject repeated web links in recognized name fields. The local rule can be disabled under Filter rules.
+* Reject repeated web links in recognized name fields. Manage the rule under Filter rules.
 
 = 0.5.7 =
 * Fix an Elementor error when rejecting a submission.
