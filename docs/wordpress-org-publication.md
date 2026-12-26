@@ -1,5 +1,21 @@
 # WordPress.org publication
 
+## 0.5.9
+
+Rocketsky Antispam 0.5.9 was published on 26.12.2026 at 09:55 CET. SVN
+revision [3893022](https://plugins.trac.wordpress.org/changeset/3893022/rocketsky-antispam)
+updated `trunk` and added `tags/0.5.9`. The directory page lists the new version
+and WordPress 7.2 compatibility. [Plugin directory](https://wordpress.org/plugins/rocketsky-antispam/)
+
+The remote tag and [public download](https://downloads.wordpress.org/plugin/rocketsky-antispam.0.5.9.zip)
+each contained all 77 files from the verified release, byte for byte. The
+SHA-256 of the WordPress.org ZIP is
+`c3c381daeb6c7fdce957320c26e5bd30a0811a1881455cf49e441faa7ff94ba4`.
+See the [WordPress 7.2 verification](verification.md#wordpress-72-rocketsky-antispam-059)
+for upgrade tests, Plugin Check and the WooCommerce batch test still open in CI.
+
+## First release (0.5.7)
+
 Rocketsky Antispam 0.5.7 was approved and published on 18.11.2026 under the
 `rocketsky` account. The [directory page](https://wordpress.org/plugins/rocketsky-antispam/)
 and its [direct download](https://downloads.wordpress.org/plugin/rocketsky-antispam.0.5.7.zip)
