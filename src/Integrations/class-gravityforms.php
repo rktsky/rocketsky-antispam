@@ -125,7 +125,7 @@ final class GravityForms extends Adapter {
 			return $tag;
 		}
 
-		return $tag . wp_kses( $this->fields->markup( 'gravityforms', (string) absint( $form['id'] ) ), Fields::allowed_html() );
+		return $tag . Fields::escaped_markup( $this->fields->markup( 'gravityforms', (string) absint( $form['id'] ) ), Fields::allowed_html() );
 	}
 
 	/**

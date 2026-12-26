@@ -99,7 +99,7 @@ final class WooCommerceCheckout extends Adapter {
 	 * @return void
 	 */
 	public function render_classic(): void {
-		echo wp_kses( $this->controls( 'checkout', 'classic' ), $this->controls_allowed_html() );
+		Fields::render_markup( $this->controls( 'checkout', 'classic' ), $this->controls_allowed_html() );
 	}
 
 	/**
@@ -112,7 +112,7 @@ final class WooCommerceCheckout extends Adapter {
 	public function render_pay(): void {
 		$id = absint( get_query_var( 'order-pay' ) );
 		if ( $id > 0 ) {
-			echo wp_kses( $this->controls( 'pay_' . $id, 'pay' ), $this->controls_allowed_html() );
+			Fields::render_markup( $this->controls( 'pay_' . $id, 'pay' ), $this->controls_allowed_html() );
 		}
 	}
 
@@ -131,7 +131,7 @@ final class WooCommerceCheckout extends Adapter {
 		if ( function_exists( 'is_wc_endpoint_url' ) && ( is_wc_endpoint_url( 'order-pay' ) || is_wc_endpoint_url( 'order-received' ) ) ) {
 			return $content;
 		}
-		return $content . wp_kses( $this->controls( 'checkout', 'block' ), $this->controls_allowed_html() );
+		return $content . Fields::escaped_markup( $this->controls( 'checkout', 'block' ), $this->controls_allowed_html() );
 	}
 
 	/**

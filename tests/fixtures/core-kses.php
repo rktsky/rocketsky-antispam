@@ -55,7 +55,9 @@ if ( ! function_exists( 'apply_filters' ) ) {
 	 * @throws RuntimeException When an unsupported hook or callback is present.
 	 */
 	function apply_filters( string $hook, $value ) { // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedFunctionFound -- Required native hook signature; rejects any nonempty or unsupported hook context.
-		if ( ! in_array( $hook, array( 'pre_kses', 'wp_kses_allowed_html', 'wp_kses_uri_attributes' ), true ) ) {
+		// WordPress 7.2 lets installed filters choose the parser. Keep Core's default here.
+		$hooks = array( 'pre_kses', 'wp_kses_allowed_html', 'wp_kses_uri_attributes', 'wp_kses_force_legacy_parser' );
+		if ( ! in_array( $hook, $hooks, true ) ) {
 			throw new RuntimeException( 'The isolated fixture cannot model this filter.' );
 		}
 		foreach ( array( 'extra_hooks', 'integration_hooks', 'rktsky_divi_hooks' ) as $registry ) {

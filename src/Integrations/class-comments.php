@@ -89,7 +89,7 @@ final class Comments extends Adapter {
 	 * @return void
 	 */
 	public function comment_fields( $post_id ): void {
-		echo wp_kses( $this->fields->markup( 'comments', (string) absint( $post_id ) ), Fields::allowed_html() );
+		Fields::render_markup( $this->fields->markup( 'comments', (string) absint( $post_id ) ), Fields::allowed_html() );
 	}
 
 	/**

@@ -119,7 +119,7 @@ final class Elementor extends Adapter {
 		if ( ! is_string( $id ) || ! preg_match( '/^[a-zA-Z0-9_-]{1,64}$/D', $id ) || false === $closing || str_contains( $content, 'data-rk-antispam-provider=' ) ) {
 			return $content;
 		}
-		return substr_replace( $content, wp_kses( $this->fields->markup( 'elementor', $id ), Fields::allowed_html() ), $closing, 0 );
+		return substr_replace( $content, Fields::escaped_markup( $this->fields->markup( 'elementor', $id ), Fields::allowed_html() ), $closing, 0 );
 	}
 
 	/**

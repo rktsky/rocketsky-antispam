@@ -15,4 +15,3 @@ defined( 'ABSPATH' ) || exit;
 <span hidden data-rk-antispam data-provider="<?php echo esc_attr( $provider ); ?>" data-form="<?php echo esc_attr( $form_id ); ?>" data-intent="<?php echo esc_attr( $intent ); ?>" data-endpoint="<?php echo esc_url( $endpoint ); ?>">
 	<input type="hidden" name="rktsky_antispam_token" value="" autocomplete="off">
 </span>
-<noscript><p><?php esc_html_e( 'Enable JavaScript to submit this form.', 'rocketsky-antispam' ); ?></p></noscript>

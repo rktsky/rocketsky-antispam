@@ -163,7 +163,7 @@ function rktsky_output_dom( string $html ): array {
  * Requires complete signed controls and a usable no-JavaScript fallback.
  *
  * @since 0.5.6
- * @param string $html Actual terminal output after native KSES.
+ * @param string $html Actual terminal output with filtered controls and notice.
  * @param string $provider Fixed expected provider.
  * @param string $form_id Expected native form scope.
  * @param Token  $token Native HMAC intent verifier.
@@ -179,7 +179,8 @@ function rktsky_output_controls( string $html, string $provider, string $form_id
 	rktsky_output_expect( $token->valid_intent( $control->getAttribute( 'data-intent' ), $provider, $form_id ) && rest_url( 'rktsky-antispam/v1/challenge' ) === $control->getAttribute( 'data-endpoint' ), 'The browser must receive the unchanged native signed intent and challenge URL.' );
 	$inputs = $xpath->query( '//span[@data-rk-antispam]/input' );
 	rktsky_output_expect( 1 === $inputs->length && 'hidden' === $inputs->item( 0 )->getAttribute( 'type' ) && 'rktsky_antispam_token' === $inputs->item( 0 )->getAttribute( 'name' ) && '' === $inputs->item( 0 )->getAttribute( 'value' ) && 'off' === $inputs->item( 0 )->getAttribute( 'autocomplete' ) && ! $inputs->item( 0 )->hasAttribute( 'disabled' ), 'The initial token control must remain an enabled successful form control.' );
-	rktsky_output_expect( 1 === $xpath->query( '//noscript/p' )->length && __( 'Enable JavaScript to submit this form.', 'rocketsky-antispam' ) === trim( $xpath->evaluate( 'string(//noscript/p)' ) ), 'The no-JavaScript instruction must survive without becoming an executable tag.' );
+	$notice = '//form[@id="rk-output-owner"]//noscript/p';
+	rktsky_output_expect( 1 === $xpath->query( $notice )->length && 0 === $xpath->query( $notice . '/*' )->length && __( 'Enable JavaScript to submit this form.', 'rocketsky-antispam' ) === trim( $xpath->evaluate( 'string(' . $notice . ')' ) ), 'The owning form must retain exactly one plain-text no-JavaScript instruction.' );
 	rktsky_output_expect( wp_script_is( 'rktsky-antispam', 'enqueued' ), 'Actual rendering must enqueue the real shared protection script.' );
 }
 
@@ -244,9 +245,10 @@ try {
 		if ( '' !== $rktsky_output_transport ) {
 			$rktsky_output_raw = '<div data-rk-woocommerce-checkout="' . esc_attr( $rktsky_output_transport ) . '">' . $rktsky_output_raw . '</div>';
 		}
-		$rktsky_output_expected_dom = rktsky_output_dom( $rktsky_output_raw );
+		$rktsky_output_notice       = '<noscript><p>' . esc_html__( 'Enable JavaScript to submit this form.', 'rocketsky-antispam' ) . '</p></noscript>';
+		$rktsky_output_expected_dom = rktsky_output_dom( $rktsky_output_raw . $rktsky_output_notice );
 		$rktsky_output_actual_dom   = rktsky_output_dom( $rktsky_output_html );
-		rktsky_output_expect( $rktsky_output_expected_dom['contract'] === $rktsky_output_actual_dom['contract'], 'Native terminal filtering must preserve the complete raw renderer DOM: ' . $rktsky_output_identity );
+		rktsky_output_expect( $rktsky_output_expected_dom['contract'] === $rktsky_output_actual_dom['contract'], 'Native terminal output must preserve the complete controls and notice DOM: ' . $rktsky_output_identity );
 		rktsky_output_controls( $rktsky_output_html, $rktsky_output_provider, $rktsky_output_form, $rktsky_output_token );
 		$rktsky_output_options[ $rktsky_output_provider ] = false;
 		ob_start();
@@ -303,7 +305,7 @@ try {
 		$rktsky_output_callback = array( $rktsky_output_adapters[ $rktsky_output_class ], $rktsky_output_method );
 		rktsky_output_expect( false !== has_filter( $rktsky_output_hook, $rktsky_output_callback ), 'Each return handoff must be registered at its documented provider hook.' );
 		$rktsky_output_html      = call_user_func_array( $rktsky_output_callback, $rktsky_output_arguments );
-		$rktsky_output_fragment  = wp_kses( $rktsky_output_fields->markup( $rktsky_output_provider, $rktsky_output_form ), Fields::allowed_html() );
+		$rktsky_output_fragment  = Fields::escaped_markup( $rktsky_output_fields->markup( $rktsky_output_provider, $rktsky_output_form ), Fields::allowed_html() );
 		$rktsky_output_unwrapped = str_replace( $rktsky_output_fragment, '', $rktsky_output_html );
 		rktsky_output_expect( 1 === substr_count( $rktsky_output_html, $rktsky_output_fragment ) && $rktsky_output_foreign === $rktsky_output_unwrapped, 'Only the owned fragment may be filtered; provider HTML must remain byte-identical: ' . $rktsky_output_identity );
 		rktsky_output_controls( $rktsky_output_fragment, $rktsky_output_provider, $rktsky_output_form, $rktsky_output_token );

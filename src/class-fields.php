@@ -125,10 +125,45 @@ final class Fields {
 	}
 
 	/**
+	 * Prints server-rendered controls and their no-JavaScript instruction.
+	 *
+	 * WordPress 7.2 KSES drops even allowlisted NOSCRIPT markup. Keep the fixed
+	 * wrapper separate from the filtered controls and escape its translated text.
+	 *
+	 * @since 0.5.9
+	 * @param string                           $markup Owned controls; empty when disabled.
+	 * @param array<string,array<string,bool>> $allowed_html Exact controls and optional transport wrapper policy.
+	 * @return void
+	 */
+	public static function render_markup( string $markup, array $allowed_html ): void {
+		if ( '' === $markup ) {
+			return;
+		}
+		echo wp_kses( $markup, $allowed_html );
+		?>
+		<noscript><p><?php esc_html_e( 'Enable JavaScript to submit this form.', 'rocketsky-antispam' ); ?></p></noscript>
+		<?php
+	}
+
+	/**
+	 * Prepares the same filtered controls for a provider's native HTML return hook.
+	 *
+	 * @since 0.5.9
+	 * @param string                           $markup Owned controls; empty when disabled.
+	 * @param array<string,array<string,bool>> $allowed_html Exact controls and optional transport wrapper policy.
+	 * @return string Escaped owned markup or an empty string.
+	 */
+	public static function escaped_markup( string $markup, array $allowed_html ): string {
+		ob_start();
+		self::render_markup( $markup, $allowed_html );
+		return (string) ob_get_clean();
+	}
+
+	/**
 	 * Defines only the server-rendered protection fragment for late HTML filtering.
 	 *
-	 * Callers apply native wp_kses() at their final output boundary. This contract
-	 * follows templates/fields.php; it must never filter a provider's complete form.
+	 * This contract follows templates/fields.php; it must never filter a provider's
+	 * complete form. The fixed no-JavaScript instruction has its own output context.
 	 * The browser creates its honeypot after rendering, outside this server fragment.
 	 *
 	 * @since 0.5.6
@@ -136,7 +171,7 @@ final class Fields {
 	 */
 	public static function allowed_html(): array {
 		return array(
-			'span'     => array(
+			'span'  => array(
 				'hidden'           => true,
 				'data-rk-antispam' => true,
 				'data-provider'    => true,
@@ -144,14 +179,12 @@ final class Fields {
 				'data-intent'      => true,
 				'data-endpoint'    => true,
 			),
-			'input'    => array(
+			'input' => array(
 				'type'         => true,
 				'name'         => true,
 				'value'        => true,
 				'autocomplete' => true,
 			),
-			'noscript' => array(),
-			'p'        => array(),
 		);
 	}
 

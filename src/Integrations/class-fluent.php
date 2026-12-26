@@ -66,7 +66,7 @@ final class Fluent extends Adapter {
 	 */
 	public function render( $form ): void {
 		if ( is_object( $form ) && isset( $form->id ) && is_numeric( $form->id ) && (int) $form->id > 0 ) {
-			echo wp_kses( $this->fields->markup( 'fluentforms', (string) (int) $form->id ), Fields::allowed_html() );
+			Fields::render_markup( $this->fields->markup( 'fluentforms', (string) (int) $form->id ), Fields::allowed_html() );
 		}
 	}
 

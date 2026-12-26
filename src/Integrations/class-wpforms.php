@@ -86,7 +86,7 @@ final class WpForms extends Adapter {
 	 */
 	public function wpforms_fields( array $form ): void {
 		if ( ! empty( $form['id'] ) ) {
-			echo wp_kses( $this->fields->markup( 'wpforms', (string) absint( $form['id'] ) ), Fields::allowed_html() );
+			Fields::render_markup( $this->fields->markup( 'wpforms', (string) absint( $form['id'] ) ), Fields::allowed_html() );
 		}
 	}
 

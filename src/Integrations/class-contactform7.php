@@ -76,7 +76,7 @@ final class ContactForm7 extends Adapter {
 	public function cf7_fields( string $html ): string {
 		$form = \WPCF7_ContactForm::get_current();
 
-		return $form ? $html . wp_kses( $this->fields->markup( 'cf7', (string) $form->id() ), Fields::allowed_html() ) : $html;
+		return $form ? $html . Fields::escaped_markup( $this->fields->markup( 'cf7', (string) $form->id() ), Fields::allowed_html() ) : $html;
 	}
 
 	/**

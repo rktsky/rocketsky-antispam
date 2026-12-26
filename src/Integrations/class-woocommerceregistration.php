@@ -41,7 +41,7 @@ final class WooCommerceRegistration extends Adapter {
 	 * @return void
 	 */
 	public function render(): void {
-		echo wp_kses( $this->fields->markup( 'wc_registration', 'register' ), Fields::allowed_html() );
+		Fields::render_markup( $this->fields->markup( 'wc_registration', 'register' ), Fields::allowed_html() );
 	}
 
 	/**

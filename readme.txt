@@ -97,10 +97,10 @@ Ask in this plugin's WordPress.org support forum with versions and reproduction 
 == Changelog ==
 
 = 0.5.9 =
-* Test with WordPress 7.2.
+* Restore the no-JavaScript notice on WordPress 7.2.
 
 = 0.5.8 =
-* Reject repeated web links in recognized name fields. Manage the rule under Filter rules.
+* Add a rule for repeated web links in recognized name fields.
 
 = 0.5.7 =
 * Fix an Elementor error when rejecting a submission.

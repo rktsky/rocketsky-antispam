@@ -72,7 +72,7 @@ final class Registration extends Adapter {
 	 * @return void
 	 */
 	public function fields(): void {
-		echo wp_kses( $this->fields->markup( 'registration', 'register' ), Fields::allowed_html() );
+		Fields::render_markup( $this->fields->markup( 'registration', 'register' ), Fields::allowed_html() );
 	}
 
 	/**
@@ -114,7 +114,7 @@ final class Registration extends Adapter {
 	 */
 	public function signup_fields( string $stage ): void {
 		if ( in_array( $stage, array( 'validate-user', 'validate-site' ), true ) && ! is_user_logged_in() ) {
-			echo wp_kses( $this->fields->markup( 'registration', 'signup' ), Fields::allowed_html() );
+			Fields::render_markup( $this->fields->markup( 'registration', 'signup' ), Fields::allowed_html() );
 		}
 	}
 

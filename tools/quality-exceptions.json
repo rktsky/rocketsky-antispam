@@ -861,7 +861,7 @@
         },
         {
           "path": "tests/output-boundaries.php",
-          "covers": "Source-discovered field consumers use native KSES at owned-fragment outputs and return hooks. Real DOM assertions preserve signed controls, noscript content and independent provider HTML while rejecting hostile attributes."
+          "covers": "Source-discovered field consumers retain their native KSES-filtered controls, separately escaped noscript text and byte-identical provider HTML. Native DOM checks cover the actual output and return hooks and confirm KSES removes non-allowlisted attributes."
         }
       ],
       "annotations": [
@@ -1396,7 +1396,7 @@
     },
     "tests/fixtures/core-kses.php": {
       "method": "php-code-sha256-v1",
-      "sha256": "0b6a475937118524f13e5402f146aaa88dcee94941fe4bce203e62e87de62d78"
+      "sha256": "4acdfdaf4768600a676736440a37e16ed3e8231090f83af40a2c8ee537afa0f3"
     },
     "tests/gravity-feedback.php": {
       "method": "php-code-sha256-v1",
@@ -1440,7 +1440,7 @@
     },
     "tests/output-boundaries.php": {
       "method": "php-code-sha256-v1",
-      "sha256": "aefa73178ec4d99d1563793ebec4f87fd5457dc1e9cba0506348a1b0761c884a"
+      "sha256": "4030c786ffa1dcc0d69059471cb19996241bd1d18dd483721a2275c2c92ee52d"
     },
     "tests/pattern-limits.php": {
       "method": "php-code-sha256-v1",
