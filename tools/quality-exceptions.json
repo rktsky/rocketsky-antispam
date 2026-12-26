@@ -1376,7 +1376,7 @@
     },
     "tests/adapters-extra-forms.php": {
       "method": "php-code-sha256-v1",
-      "sha256": "0007c1bb7c455a0e5f6aef0631eda21dea86f28f74971448d9c3f32921f7a1ac"
+      "sha256": "e75be4eea5b73fe993fb3ca20eaf740a6a4e996b1c94630209d81c69ad388fa2"
     },
     "tests/content-rules.php": {
       "method": "php-code-sha256-v1",
@@ -1404,7 +1404,7 @@
     },
     "tests/integrations.php": {
       "method": "php-code-sha256-v1",
-      "sha256": "3e2faf92e2531c06b4d6d665a940c9c30147d4f00a5a2984fe1418e1672acb8c"
+      "sha256": "72e91675bc6784d125b5a18a4380e8c4a2cc8a17e64a162367192292c9898dfe"
     },
     "tests/multisite.php": {
       "method": "php-code-sha256-v1",

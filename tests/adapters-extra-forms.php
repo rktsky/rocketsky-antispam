@@ -77,6 +77,19 @@ namespace Rktsky\Antispam {
 		public static function allowed_html(): array {
 			return array( 'input' => array( 'type' => true, 'name' => true, 'value' => true, 'autocomplete' => true ) );
 		}
+
+		/**
+		 * Supplies filtered synthetic controls to actions that print markup.
+		 *
+		 * @since 0.5.9
+		 * @param string                           $markup Synthetic controls from the fixture renderer.
+		 * @param array<string,array<string,bool>> $allowed_html Explicit fixture control policy.
+		 * @return void
+		 */
+		public static function render_markup( string $markup, array $allowed_html ): void {
+			echo wp_kses( $markup, $allowed_html );
+		}
+
 		/**
 		 * Includes metacharacters to exercise the unchanged native HTML processor.
 		 *

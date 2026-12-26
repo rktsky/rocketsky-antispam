@@ -146,6 +146,30 @@ namespace Rktsky\Antispam {
 		public static function allowed_html(): array {
 			return array( 'input' => array( 'type' => true, 'name' => true, 'value' => true, 'autocomplete' => true ) );
 		}
+
+		/**
+		 * Supplies filtered synthetic controls to actions that print markup.
+		 *
+		 * @since 0.5.9
+		 * @param string                           $markup Synthetic controls from the fixture renderer.
+		 * @param array<string,array<string,bool>> $allowed_html Explicit fixture control policy.
+		 * @return void
+		 */
+		public static function render_markup( string $markup, array $allowed_html ): void {
+			echo self::escaped_markup( $markup, $allowed_html );
+		}
+
+		/**
+		 * Supplies filtered synthetic controls to return hooks.
+		 *
+		 * @since 0.5.9
+		 * @param string                           $markup Synthetic controls from the fixture renderer.
+		 * @param array<string,array<string,bool>> $allowed_html Explicit fixture control policy.
+		 * @return string Filtered control markup.
+		 */
+		public static function escaped_markup( string $markup, array $allowed_html ): string {
+			return wp_kses( $markup, $allowed_html );
+		}
 	}
 
 	/** Opt-in quarantine stub; cryptography is tested by the native service suite. @since 0.1.0 */
